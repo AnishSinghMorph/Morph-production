@@ -113,26 +113,38 @@
 				<img class="lazy" data-src="/assets/img/CoverPhoto_1.jpg" data-app="footerEffect" />
 			</div>
 			
-			<footer id="footer" class="row row--flex footer">
+			<footer id="footer" class="row row--flex footer font-nitti">
 			
 				<div class="footer__row" id="contact">				
 					<div class="footer__col">
 						<span><a href="mailto:contact@morphproductions.in">contact@morphproductions.in</a></span>
 					</div>					
 					<div class="footer__col">
-						<span class="legal" >
-							<a href="article/privacy-policy.html">Privacy Policy</a><br/>
-							<a href="article/terms-of-use.html">Terms of Use</a>
-						</span>
+						<!-- <span class="legal">
+							<a href="https://www.falirohouse.com/article/privacy-policy">Privacy Policy</a><br>
+							<a href="https://www.falirohouse.com/article/terms-of-use">Terms of Use</a>
+						</span> -->
+					</div>
+					<div class="footer__col" id="copyright">
+						<!-- Copyright 2024 
+						Morph Productions<br/>
+						All Rights Reserved -->
+					</div>			
+				</div>
+				<div class="footer__row">
+					<div class="footer__col"></div>
+					<div class="footer__col">
+						Design &amp; development: <br><a href="https://getmorph.com" target="_blank" rel="noopener">Morph Digital Solutions</a>
 					</div>
 					<div class="footer__col">
-					Copyright 2022<br/>
-					Morph Productions<br/>
-					All Rights Reserved
-					</div>				
+						<span style="font-weight:bold">Morph Digital Solutions</span><br>
+						 1st floor, Jyothi Tower,<br>
+						 2, 1st Cross Rd, Madhava Nagar,<br>
+						 Gandhi Nagar, Bengaluru, Karnataka 560001.<br>
+						 <span style="font-weight:bold">Phone: </span>075687 56800
+					</div>
 				</div>
-				<div class="footer__row">Design & development: &nbsp;<a href="https://www.getmorph.com/" target="_blank" rel="noopener">Morph digital Solutions</a></div>
-			</footer>			
+			</footer>		
 		</div>
 		<script src="assets/js/jquery-3.4.1.min.js"></script>	
 		<script src="assets/js/cookieconsent.min.js"></script>
@@ -141,6 +153,11 @@
 		<script src="assets/js/lottie.min.js"></script>
 	
 		<script src="assets/js/app.js"></script>
+
+		<script>
+			const currentYear = new Date().getFullYear();
+			document.getElementById("copyright").innerHTML = `Copyright ${currentYear} Morph Productions<br/>All Rights Reserved`;
+		</script>
 
 
 	</body>
