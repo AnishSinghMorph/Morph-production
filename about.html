@@ -124,6 +124,23 @@
 				<p>Play</p>
 			</div>
 
+			<!-- Popup Structure -->
+			<div class="popup">
+				<div class="popup-content">
+					<div class="popup-video-container">
+						<video autoplay muted class="popup-video">
+							<source src="assets/video/Morph_film Showreel__.mp4" type="video/mp4">
+							Your browser does not support the video tag.
+						</video>
+					</div>
+					<div class="controls">
+						<span>Pause</span>
+						<div></div>
+						<span>Mute</span>
+					</div>
+				</div>
+			</div>
+
 		</section>
 
 		<section class="text-center intro" data-app="introEffect">
@@ -251,32 +268,100 @@
 		);
 
 
-		const cursorFollow = document.querySelector('.cursor-follow');
-		const videoAnimationContainer = document.querySelector('.video-animation-container');
+// Select elements
+const cursorFollow = document.querySelector('.cursor-follow');
+const videoAnimationContainer = document.querySelector('.video-animation-container');
+const popup = document.querySelector('.popup');
+const popupVideo = document.querySelector('.popup-video');
+const controls = document.querySelector('.controls');
+const pauseControl = controls.querySelector('span:nth-child(1)');
+const muteControl = controls.querySelector('span:nth-child(3)');
+const seekLine = controls.querySelector('div');
 
-		// Handle mouse movement inside the container
-		videoAnimationContainer.addEventListener('mousemove', (e) => {
-			const mouseX = e.clientX;
-			const mouseY = e.clientY;
+gsap.set(cursorFollow, { autoAlpha: 0 });
 
-			// Use GSAP to smoothly move the cursor-follow element with an elastic effect
-			gsap.to(cursorFollow, {
-				x: mouseX - cursorFollow.offsetWidth / 2, 
-				y: mouseY - cursorFollow.offsetHeight / 2, 
-				ease: "elastic.out(1, 0.75)", 
-				duration: 0.3 
-			});
-		});
+// Track mouse movement and offset the cursor-follow to the left
+document.addEventListener('mousemove', (e) => {
+  const offset = 10; // Distance outside the cursor-follow
+  const cursorWidth = 85; // Total width of the cursor-follow (example: 85px)
+  
+  gsap.to(cursorFollow, {
+	x: e.clientX + offset, // Offset to the left
+    y: e.clientY - cursorWidth / 2, // Center vertically
+    ease: 'power3',
+    duration: 0.2,
+  });
+});
 
-		// Show the cursor-follow element when the mouse enters the container
-		videoAnimationContainer.addEventListener('mouseenter', () => {
-			cursorFollow.style.opacity = '1';
-		});
+// Show cursor on hover
+videoAnimationContainer.addEventListener('mouseenter', () => {
+  gsap.to(cursorFollow, { autoAlpha: 1, duration: 0.3 });
+});
 
-		// Hide the cursor-follow element when the mouse leaves the container
-		videoAnimationContainer.addEventListener('mouseleave', () => {
-			cursorFollow.style.opacity = '0';
-		});
+// Hide cursor on leave
+videoAnimationContainer.addEventListener('mouseleave', () => {
+  gsap.to(cursorFollow, { autoAlpha: 0, duration: 0.3 });
+});
+
+
+// Show popup on click
+videoAnimationContainer.addEventListener('click', () => {
+  popup.style.display = 'flex';
+  cursorFollow.querySelector('p').innerText = 'Close';
+});
+
+// Close popup on clicking outside video container
+popupVideo.addEventListener('click', (e) => {
+	console.log(e.target)
+
+//   if (e.target === popup) {
+    popupVideo.pause(); // Pause video when popup closes
+    cursorFollow.querySelector('p').innerText = 'Play';
+	popup.removeAttribute('style');
+    popup.style.display = 'none';
+//   }
+});
+
+
+// Close popup when video ends
+popupVideo.addEventListener('ended', () => {
+  popup.style.display = 'none';
+  cursorFollow.querySelector('p').innerText = 'Play';
+});
+
+// Pause and play control
+pauseControl.addEventListener('click', () => {
+  if (popupVideo.paused) {
+    popupVideo.play();
+    pauseControl.innerText = 'Pause';
+  } else {
+    popupVideo.pause();
+    pauseControl.innerText = 'Play';
+  }
+});
+
+// Mute and unmute control
+muteControl.addEventListener('click', () => {
+  popupVideo.muted = !popupVideo.muted;
+  muteControl.innerText = popupVideo.muted ? 'Unmute' : 'Mute';
+});
+
+// Seek line update
+popupVideo.addEventListener('timeupdate', () => {
+  const progress = (popupVideo.currentTime / popupVideo.duration) * 100;
+  seekLine.style.background = `linear-gradient(to right, #ffffff ${progress}%, #ffffff52 ${progress}%)`;
+});
+
+// Seek video position
+seekLine.addEventListener('click', (e) => {
+  const rect = seekLine.getBoundingClientRect();
+  const clickX = e.clientX - rect.left;
+  const seekTime = (clickX / rect.width) * popupVideo.duration;
+  popupVideo.currentTime = seekTime;
+});
+
+
+
 
 
 	</script>
