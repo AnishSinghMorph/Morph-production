@@ -181,29 +181,30 @@
 			</div>
 		</footer>
 
-		<!-- Popup Structure -->
-		<div class="popup">
-			<div class="popup-content">
-				<div class="popup-video-container">
-					<video class="popup-video" mute>
-						<source src="assets/video/Morph_film Showreel__.mp4" type="video/mp4">
-						Your browser does not support the video tag.
-					</video>
-				</div>
-				<div class="controls">
-					<span>Pause</span>
-					<div></div>
-					<span>Mute</span>
-				</div>
+	</div>
+
+	<!-- Popup Structure -->
+	<div class="popup">
+		<div class="popup-content">
+			<div class="popup-video-container">
+				<video class="popup-video" mute>
+					<source src="assets/video/Morph_film Showreel__.mp4" type="video/mp4">
+					Your browser does not support the video tag.
+				</video>
+			</div>
+			<div class="controls">
+				<span>Pause</span>
+				<div></div>
+				<span>Mute</span>
 			</div>
 		</div>
-
-		<!-- New cursor-follow for popup -->
-		<div class="cursor-follow-popup">
-			<p>Close</p>
-		</div>
-
 	</div>
+
+	<!-- New cursor-follow for popup -->
+	<div class="cursor-follow-popup">
+		<p>Close</p>
+	</div>
+
 	<script src="assets/js/jquery-3.4.1.min.js"></script>
 	<script src="assets/js/jquery.moreLess.js"></script>
 	<script src="assets/js/lazyload.min.js"></script>
@@ -283,6 +284,7 @@
 		document.addEventListener('mousemove', (e) => {
 			const offset = 10;
 			const cursorWidth = 85;
+			const cursorHeight = 85;
 
 			// Move cursor-follow based on mouse position
 			gsap.to(cursorFollow, {
@@ -292,17 +294,25 @@
 				duration: 0.2,
 			});
 
+
 			// Move cursor-follow-popup based on mouse position if the popup is visible
 			if (popup.style.display === 'flex') {
+
 				gsap.to(cursorFollowPopup, {
 					x: e.clientX + offset,
 					y: e.clientY - cursorWidth / 2,
 					ease: 'power3',
 					duration: 0.2,
 				});
+
 				document.body.style.overflow = 'hidden';
+				const pagWrapper = document.querySelector('#pag-wrapper');
+				pagWrapper.style.position = 'absolute';
+				pagWrapper.style.top = '-9999px';
 			} else {
 				document.body.style.overflow = 'auto';
+				const pagWrapper = document.querySelector('#pag-wrapper');
+				pagWrapper.style.position = 'static';
 			}
 		});
 
