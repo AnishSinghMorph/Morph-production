@@ -108,37 +108,21 @@
 		<section class="video-animation-container">
 			<div class="video-animation">
 				<div class="left">
-					<h1>Play</h1>
+					<h1>Show</h1>
 				</div>
 				<div class="right">
 					<h1>Reel</h1>
 				</div>
 				<div class="center">
-					<video id="embed-responsive-item" autoplay muted loop>
+					<video autoplay muted loop>
 						<source src="assets/video/Morph_film Showreel__.mp4" type="video/mp4" />
 					</video>
+					<!-- <img src="assets/img/imgpsh_fullsize_anim.png" alt=""> -->
 				</div>
 			</div>
 
 			<div class="cursor-follow">
 				<p>Play</p>
-			</div>
-
-			<!-- Popup Structure -->
-			<div class="popup">
-				<div class="popup-content">
-					<div class="popup-video-container">
-						<video autoplay muted class="popup-video">
-							<source src="assets/video/Morph_film Showreel__.mp4" type="video/mp4">
-							Your browser does not support the video tag.
-						</video>
-					</div>
-					<div class="controls">
-						<span>Pause</span>
-						<div></div>
-						<span>Mute</span>
-					</div>
-				</div>
 			</div>
 
 		</section>
@@ -196,6 +180,29 @@
 				</div>
 			</div>
 		</footer>
+
+		<!-- Popup Structure -->
+		<div class="popup">
+			<div class="popup-content">
+				<div class="popup-video-container">
+					<video class="popup-video" mute>
+						<source src="assets/video/Morph_film Showreel__.mp4" type="video/mp4">
+						Your browser does not support the video tag.
+					</video>
+				</div>
+				<div class="controls">
+					<span>Pause</span>
+					<div></div>
+					<span>Mute</span>
+				</div>
+			</div>
+		</div>
+
+		<!-- New cursor-follow for popup -->
+		<div class="cursor-follow-popup">
+			<p>Close</p>
+		</div>
+
 	</div>
 	<script src="assets/js/jquery-3.4.1.min.js"></script>
 	<script src="assets/js/jquery.moreLess.js"></script>
@@ -210,9 +217,7 @@
 		const currentYear = new Date().getFullYear();
 		document.getElementById("copyright").innerHTML = `Copyright ${currentYear} Morph Productions<br/>All Rights Reserved`;
 
-
 		gsap.registerPlugin(ScrollTrigger);
-
 		const tl = gsap.timeline({
 			scrollTrigger: {
 				trigger: ".video-animation-container",
@@ -222,151 +227,233 @@
 				end: "+=200%",
 			},
 		});
-		
 
-		// Get the parent container's width
 		const leftParent = $(".left");
 		const rightParent = $(".right");
 
-		// Calculate the width of the parent containers
 		const leftParentWidth = leftParent.outerWidth();
 		const rightParentWidth = rightParent.outerWidth();
 
-		// Calculate the width of the text
 		const leftTextWidth = $(".left h1").outerWidth();
 		const rightTextWidth = $(".right h1").outerWidth();
 
-		// Calculate the movement values for each text
-		const leftEndPosition = (leftParentWidth / 2) - (leftTextWidth / 2); 
+		const leftEndPosition = (leftParentWidth / 2) - (leftTextWidth / 2);
 		const rightEndPosition = -(rightParentWidth / 2) + (rightTextWidth / 2);
-
-		console.log(leftParentWidth, rightParentWidth)
-		console.log(leftTextWidth, rightTextWidth)
-		console.log(leftEndPosition, rightEndPosition)
 
 		// Video scaling
 		tl.fromTo(
 			".center video",
-			{ scale: 0.3 },
+			{ scale: 0.35 },
 			{ scale: 1, ease: "power2.out" }
 		);
 
 		// Left text moves completely to the center
 		tl.fromTo(
 			".left h1",
-			{ x: "0%" }, 
-			{ x: leftEndPosition, ease: "power2.out" }, 
-			"<" 
+			{ x: "0%" },
+			{ x: leftEndPosition, ease: "power2.out" },
+			"<"
 		);
 
 		// Right text moves completely to the center
 		tl.fromTo(
 			".right h1",
-			{ x: "0%" }, 
-			{ x: rightEndPosition, ease: "power2.out" }, 
-			"<" 
+			{ x: "0%" },
+			{ x: rightEndPosition, ease: "power2.out" },
+			"<"
 		);
 
 
-// Select elements
-const cursorFollow = document.querySelector('.cursor-follow');
-const videoAnimationContainer = document.querySelector('.video-animation-container');
-const popup = document.querySelector('.popup');
-const popupVideo = document.querySelector('.popup-video');
-const controls = document.querySelector('.controls');
-const pauseControl = controls.querySelector('span:nth-child(1)');
-const muteControl = controls.querySelector('span:nth-child(3)');
-const seekLine = controls.querySelector('div');
+		// elements
+		const cursorFollow = document.querySelector('.cursor-follow');
+		const videoAnimationContainer = document.querySelector('.video-animation-container');
+		const popup = document.querySelector('.popup');
+		const popupVideo = document.querySelector('.popup-video');
+		const controls = document.querySelector('.controls');
+		const pauseControl = controls.querySelector('span:nth-child(1)');
+		const muteControl = controls.querySelector('span:nth-child(3)');
+		const seekLine = controls.querySelector('div');
+		const cursorFollowPopup = document.querySelector('.cursor-follow-popup');
 
-gsap.set(cursorFollow, { autoAlpha: 0 });
+		// Hide both cursors initially
+		gsap.set(cursorFollow, { autoAlpha: 0 });
+		gsap.set(cursorFollowPopup, { autoAlpha: 0 });
 
-// Track mouse movement and offset the cursor-follow to the left
-document.addEventListener('mousemove', (e) => {
-  const offset = 10; // Distance outside the cursor-follow
-  const cursorWidth = 85; // Total width of the cursor-follow (example: 85px)
-  
-  gsap.to(cursorFollow, {
-	x: e.clientX + offset, // Offset to the left
-    y: e.clientY - cursorWidth / 2, // Center vertically
-    ease: 'power3',
-    duration: 0.2,
-  });
-});
+		// Track mouse movement for the cursor-follow
+		document.addEventListener('mousemove', (e) => {
+			const offset = 10;
+			const cursorWidth = 85;
 
-// Show cursor on hover
-videoAnimationContainer.addEventListener('mouseenter', () => {
-  gsap.to(cursorFollow, { autoAlpha: 1, duration: 0.3 });
-});
+			// Move cursor-follow based on mouse position
+			gsap.to(cursorFollow, {
+				x: e.clientX + offset,
+				y: e.clientY - cursorWidth / 2,
+				ease: 'power3',
+				duration: 0.2,
+			});
 
-// Hide cursor on leave
-videoAnimationContainer.addEventListener('mouseleave', () => {
-  gsap.to(cursorFollow, { autoAlpha: 0, duration: 0.3 });
-});
+			// Move cursor-follow-popup based on mouse position if the popup is visible
+			if (popup.style.display === 'flex') {
+				gsap.to(cursorFollowPopup, {
+					x: e.clientX + offset,
+					y: e.clientY - cursorWidth / 2,
+					ease: 'power3',
+					duration: 0.2,
+				});
+				document.body.style.overflow = 'hidden';
+			} else {
+				document.body.style.overflow = 'auto';
+			}
+		});
+
+		// Show cursor-follow when hovering over the video container
+		videoAnimationContainer.addEventListener('mouseenter', () => {
+			gsap.to(cursorFollow, { autoAlpha: 1, duration: 0.3 });
+		});
+
+		// Show cursor-follow-popup when hovering over the popup
+		popup.addEventListener('mouseenter', () => {
+			gsap.to(cursorFollowPopup, { autoAlpha: 1, duration: 0.3 });
+		});
+
+		// Hide cursor-follow when leaving the video container
+		videoAnimationContainer.addEventListener('mouseleave', () => {
+			gsap.to(cursorFollow, { autoAlpha: 0, duration: 0.3 });
+		});
+
+		// Hide cursor-follow-popup when leaving the popup
+		popup.addEventListener('mouseleave', () => {
+			gsap.to(cursorFollowPopup, { autoAlpha: 0, duration: 0.3 });
+		});
+
+		// Show popup and cursor-follow-popup when video container is clicked
+		videoAnimationContainer.addEventListener('click', () => {
+			document.body.style.overflow = 'hidden';
+			popup.style.display = 'flex';
+			cursorFollowPopup.querySelector('p').innerText = 'Close';
+			popupVideo.currentTime = 0;
+			popupVideo.play();
+		});
+
+		// Close popup and hide cursor-follow-popup when clicking outside the video container
+		popup.addEventListener('click', (e) => {
+			if (e.target === popup || e.target === popupVideo || e.target === controls) {
+				document.body.style.overflow = 'auto';
+				popupVideo.pause();
+				popup.style.display = 'none';
+				cursorFollowPopup.querySelector('p').innerText = 'Play';
+			}
+		});
+
+		// Hide cursor-follow-popup when video ends and close the popup
+		popupVideo.addEventListener('ended', () => {
+			document.body.style.overflow = 'auto';
+			popup.style.display = 'none';
+			cursorFollowPopup.querySelector('p').innerText = 'Play';
+		});
+
+		// Pause and play control
+		pauseControl.addEventListener('click', () => {
+			if (!popupVideo.paused) {
+				popupVideo.pause();
+				pauseControl.innerText = 'Play';
+			} else {
+				popupVideo.play();
+				pauseControl.innerText = 'Pause';
+			}
+
+		});
+
+		// Mute and unmute control
+		muteControl.addEventListener('click', () => {
+			popupVideo.muted = !popupVideo.muted;
+			muteControl.innerText = popupVideo.muted ? 'Unmute' : 'Mute';
+		});
+
+		// Seek line update
+		popupVideo.addEventListener('timeupdate', () => {
+			const progress = (popupVideo.currentTime / popupVideo.duration) * 100;
+			seekLine.style.background = `linear-gradient(to right, #ffffff ${progress}%, #ffffff52 ${progress}%)`;
+		});
+
+		// Seek video position
+		seekLine.addEventListener('click', (e) => {
+			const rect = seekLine.getBoundingClientRect();
+			const clickX = e.clientX - rect.left;
+			const seekTime = (clickX / rect.width) * popupVideo.duration;
+			popupVideo.currentTime = seekTime;
+		});
 
 
-// Show popup on click
-videoAnimationContainer.addEventListener('click', () => {
-  popup.style.display = 'flex';
-  cursorFollow.querySelector('p').innerText = 'Close';
-});
-
-// Close popup on clicking outside video container
-popupVideo.addEventListener('click', (e) => {
-	console.log(e.target)
-
-//   if (e.target === popup) {
-    popupVideo.pause(); // Pause video when popup closes
-    cursorFollow.querySelector('p').innerText = 'Play';
-	popup.removeAttribute('style');
-    popup.style.display = 'none';
-//   }
-});
-
-
-// Close popup when video ends
-popupVideo.addEventListener('ended', () => {
-  popup.style.display = 'none';
-  cursorFollow.querySelector('p').innerText = 'Play';
-});
-
-// Pause and play control
-pauseControl.addEventListener('click', () => {
-  if (popupVideo.paused) {
-    popupVideo.play();
-    pauseControl.innerText = 'Pause';
-  } else {
-    popupVideo.pause();
-    pauseControl.innerText = 'Play';
-  }
-});
-
-// Mute and unmute control
-muteControl.addEventListener('click', () => {
-  popupVideo.muted = !popupVideo.muted;
-  muteControl.innerText = popupVideo.muted ? 'Unmute' : 'Mute';
-});
-
-// Seek line update
-popupVideo.addEventListener('timeupdate', () => {
-  const progress = (popupVideo.currentTime / popupVideo.duration) * 100;
-  seekLine.style.background = `linear-gradient(to right, #ffffff ${progress}%, #ffffff52 ${progress}%)`;
-});
-
-// Seek video position
-seekLine.addEventListener('click', (e) => {
-  const rect = seekLine.getBoundingClientRect();
-  const clickX = e.clientX - rect.left;
-  const seekTime = (clickX / rect.width) * popupVideo.duration;
-  popupVideo.currentTime = seekTime;
-});
 
 
 
+		// gsap.set(cursorFollow, { autoAlpha: 0 });
+
+		// document.addEventListener('mousemove', (e) => {
+		// 	const offset = 10;
+		// 	const cursorWidth = 85;
+
+		// 	gsap.to(cursorFollow, {
+		// 		x: e.clientX + offset,
+		// 		y: e.clientY - cursorWidth / 2,
+		// 		ease: 'power3',
+		// 		duration: 0.2,
+		// 	});
+		// });
+
+		// // Show cursor on hover
+		// videoAnimationContainer.addEventListener('mouseenter', () => {
+		// 	gsap.to(cursorFollow, { autoAlpha: 1, duration: 0.3 });
+		// });
+
+		// // Show cursor when the popup is visible
+		// popup.addEventListener('mouseenter', () => {
+		// 	gsap.to(cursorFollow, { autoAlpha: 1, duration: 0.3 });
+		// });
+
+		// // Hide cursor on leave
+		// videoAnimationContainer.addEventListener('mouseleave', () => {
+		// 	gsap.to(cursorFollow, { autoAlpha: 0, duration: 0.3 });
+		// });
+
+		// // Hide cursor on leave from popup
+		// popup.addEventListener('mouseleave', () => {
+		// 	gsap.to(cursorFollow, { autoAlpha: 0, duration: 0.3 });
+		// });
+
+
+		// // Show popup on click
+		// videoAnimationContainer.addEventListener('click', () => {
+		// 	popup.style.display = 'flex';
+		// 	popupVideo.play();
+		// 	cursorFollow.querySelector('p').innerText = 'Close';
+		// 	pauseControl.innerText = 'Pause';
+		// });
+
+		// // Close popup on clicking outside video container
+		// popup.addEventListener('click', (e) => {
+		// 	if (e.target === popup) {
+		// 		cursorFollow.querySelector('p').innerText = 'Play';
+		// 		popup.style.display = 'none';
+		// 		pauseControl.innerText = 'Play';
+		// 	}
+		// });
+
+		// Prevent clicks on the video container itself from closing the popup
+		// popupVideo.addEventListener('click', (e) => {
+		//   e.stopPropagation();
+		// });
+
+		// // Close popup when video ends
+		// popupVideo.addEventListener('ended', () => {
+		// 	popup.style.display = 'none';
+		// 	cursorFollow.querySelector('p').innerText = 'Play';
+		// 	pauseControl.innerText = 'Play';
+		// });
 
 
 	</script>
-
-
 </body>
 
 </html>
