@@ -74,9 +74,6 @@
 			<div class="mobile--helper"></div>
 			<ul class="main-nav">
 				<li class="active"><a href="about.html">About us</a></li>
-				<!-- <li><a href="production-services.html">Production services</a></li>
-					<li><a href="locations.html">Locations</a></li>
-					<li><a href="incentives.html">Film incentives</a></li>-->
 				<li><a href="valavaara.html">Valavaara -the film</a></li> 
 				<li><a href="contact.html">Contact us</a></li>
 			</ul>
@@ -116,7 +113,6 @@
 						<source src="assets/video/Morph_film Showreel__.mp4" type="video/mp4" />
 					</video>
 					<div class="video-overlay"></div>
-					<!-- <img src="assets/img/imgpsh_fullsize_anim.png" alt=""> -->
 				</div>
 			</div>
 
@@ -129,13 +125,11 @@
 		<section class="text-center intro intro_desktop" data-app="introEffect">
 			<p>We are always busy</p>
 			<p>Creating What’s Next.</p>
-			<!-- <a class="button button--effect mt-5" href="https://getmorph.com/">View our films</a> -->
 		</section>
 
 		<section class="text-center intro intro_mobile">
 			<p>We are always busy</p>
 			<p>Creating What’s Next.</p>
-			<!-- <a class="button button--effect mt-5" href="https://getmorph.com/">View our films</a> -->
 		</section>
 
 		<section class="row section--half">
@@ -398,75 +392,6 @@
 			const seekTime = (clickX / rect.width) * popupVideo.duration;
 			popupVideo.currentTime = seekTime;
 		});
-
-
-
-
-
-		// gsap.set(cursorFollow, { autoAlpha: 0 });
-
-		// document.addEventListener('mousemove', (e) => {
-		// 	const offset = 10;
-		// 	const cursorWidth = 85;
-
-		// 	gsap.to(cursorFollow, {
-		// 		x: e.clientX + offset,
-		// 		y: e.clientY - cursorWidth / 2,
-		// 		ease: 'power3',
-		// 		duration: 0.2,
-		// 	});
-		// });
-
-		// // Show cursor on hover
-		// videoAnimationContainer.addEventListener('mouseenter', () => {
-		// 	gsap.to(cursorFollow, { autoAlpha: 1, duration: 0.3 });
-		// });
-
-		// // Show cursor when the popup is visible
-		// popup.addEventListener('mouseenter', () => {
-		// 	gsap.to(cursorFollow, { autoAlpha: 1, duration: 0.3 });
-		// });
-
-		// // Hide cursor on leave
-		// videoAnimationContainer.addEventListener('mouseleave', () => {
-		// 	gsap.to(cursorFollow, { autoAlpha: 0, duration: 0.3 });
-		// });
-
-		// // Hide cursor on leave from popup
-		// popup.addEventListener('mouseleave', () => {
-		// 	gsap.to(cursorFollow, { autoAlpha: 0, duration: 0.3 });
-		// });
-
-
-		// // Show popup on click
-		// videoAnimationContainer.addEventListener('click', () => {
-		// 	popup.style.display = 'flex';
-		// 	popupVideo.play();
-		// 	cursorFollow.querySelector('p').innerText = 'Close';
-		// 	pauseControl.innerText = 'Pause';
-		// });
-
-		// // Close popup on clicking outside video container
-		// popup.addEventListener('click', (e) => {
-		// 	if (e.target === popup) {
-		// 		cursorFollow.querySelector('p').innerText = 'Play';
-		// 		popup.style.display = 'none';
-		// 		pauseControl.innerText = 'Play';
-		// 	}
-		// });
-
-		// Prevent clicks on the video container itself from closing the popup
-		// popupVideo.addEventListener('click', (e) => {
-		//   e.stopPropagation();
-		// });
-
-		// // Close popup when video ends
-		// popupVideo.addEventListener('ended', () => {
-		// 	popup.style.display = 'none';
-		// 	cursorFollow.querySelector('p').innerText = 'Play';
-		// 	pauseControl.innerText = 'Play';
-		// });
-
 
 	</script>
 </body>
