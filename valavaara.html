@@ -20,6 +20,7 @@
         content="Experiential Design Studio creating corporate &amp; product films in 3D and 2D for 14 years. Animation studio in India and Dubai for interactive &amp; immersive tech experiences.">
     <meta name="twitter:image" content="https://morph-production.s3.ap-south-1.amazonaws.com/film_banner.png">
     <meta name="twitter:card" content="summary_large_image">
+    <meta http-equiv="cache-control" content="max-age=31536000">
 
     <link rel="stylesheet" type="text/css" href="assets/style/css/master3860.css?v=1" />
 
@@ -33,6 +34,9 @@
 
 <body>
     <div id="pag-wrapper">
+        <div class="loader">
+			<img src="https://morph-production.s3.ap-south-1.amazonaws.com/Wing_Blend_2.gif" alt="Loader">
+		</div>
         <header id="header" class="row row--flex">
             <div id="logo">
                 <a href="index.html">
@@ -244,6 +248,15 @@
     <script src="assets/js/film.js"></script>
 
     <script>
+        const loader = document.querySelector(".loader");
+		const win = window;
+
+		$(win).on("load", function () {
+			if (loader) {
+				loader.classList.add("hidden");
+			}
+		});
+        
         const currentYear = new Date().getFullYear();
         document.getElementById("copyright").innerHTML = `Copyright ${currentYear} Morph Productions<br/>All Rights Reserved`;
     </script>
