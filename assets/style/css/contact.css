@@ -1,0 +1,27 @@
+.intro {
+  /* background: #F6EFE2; */
+  background-color: #1C2117;
+}
+.intro p {
+  color: #ffffff;
+  -webkit-transition: color 0.3s ease-in-out;
+  transition: color 0.3s ease-in-out;
+  /* text-transform: uppercase; */
+}
+.intro p a {
+  /* color: #0a1622; */
+  color: #C8891C;
+  white-space: nowrap;
+}
+.intro p:hover {
+  /* color: rgba(10, 22, 34, 0.1); */
+  color: #ffffff61;
+}
+
+@media only screen and (max-width: 767px) {
+  .intro p a {
+    white-space: break-spaces;
+    word-break: break-all;
+    font-size: 0.75em;
+  }
+}
