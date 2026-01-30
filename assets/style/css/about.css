@@ -9,6 +9,15 @@
   box-sizing: border-box;
 }
 
+.about-vision {
+  margin-top: 100px;
+  line-height: 1.4;
+}
+
+.section--half h1 {
+  font-size: 2em;
+}
+
 .section--half p,
 .section--half figure {
   font-size: 1.35em;
@@ -47,6 +56,10 @@ hr {
     font-size: 3.5em;
   }
 
+  .section--half h1 {
+    font-size: 2.85em;
+  }
+
   .section--half p,
   .section--half figure {
     font-size: 2em;
@@ -62,6 +75,10 @@ hr {
 }
 
 @media only screen and (min-width: 1200px) {
+
+  .section--half h1 {
+    font-size: 3em;
+  }
 
   .section--half p,
   .section--half figure {
@@ -89,6 +106,10 @@ hr {
 
 @media only screen and (min-width: 1480px) {
 
+  .section--half h1 {
+    font-size: 3.5em;
+  }
+
   .section--half p,
   .section--half figure {
     font-size: 2.35em;
@@ -99,8 +120,9 @@ hr {
   }
 }
 
-.section--half p {
-  max-width: 900px;
+.section--half p,
+.section--half h1 {
+  max-width: 1200px;
   margin-left: auto;
   margin-right: auto;
 }
@@ -152,7 +174,6 @@ hr {
   height: 100%;
 }
 
-
 .play-button-outer {
   width: 3em;
   height: 3em;
@@ -200,8 +221,6 @@ hr {
 
 
 /* video animation section */
-
-
 
 @media only screen and (min-width: 768px) {
   .video-container {

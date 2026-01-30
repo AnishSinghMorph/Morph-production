@@ -27,6 +27,9 @@
             const images = await preloadImages(frameCount, imagePath);
             if (!images.length) return;
 
+            // render first frame before ScrollTrigger
+            render(0);
+
             function render(frameIndex) {
                 const img = images[frameIndex];
                 if (img) {
@@ -49,18 +52,24 @@
                     start: "top top",
                     end: `+=${scrollDuration}`,
                     pin: true,
+                    pinSpacing: true,
                     scrub: 1,
-                    invalidateOnRefresh: true,
+                    // invalidateOnRefresh: true,
                 },
                 onUpdate: () => {
                     render(Math.floor(animationData.frame));
                 },
             });
 
+            let resizeTimer;
             window.addEventListener("resize", () => {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
-                render(Math.floor(animationData.frame));
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                    render(Math.floor(animationData.frame));
+                    ScrollTrigger.refresh();
+                }, 150);
             });
         }
 
@@ -87,22 +96,42 @@
             }
         }
 
-        const imagePath = window.innerWidth >= 768 ? "https://morph-production.s3.ap-south-1.amazonaws.com/intro_2" : "https://morph-production.s3.ap-south-1.amazonaws.com/intro_2_mobile";
-        setupAnimation({
-            canvasId: "hero-lightpass",
-            frameCount: 465,
-            imagePath,
-            containerSelector: ".canvas-container",
-            scrollDuration: 3000,
+        const imagePath = window.innerWidth >= 768 ? "https://pub-3e60da7e81e34bba944aa2f364468d00.r2.dev/Web" : "https://pub-3e60da7e81e34bba944aa2f364468d00.r2.dev/Mobile";
+        // setupAnimation({
+        //     canvasId: "hero-lightpass",
+        //     frameCount: 465,
+        //     imagePath,
+        //     containerSelector: ".canvas-container",
+        //     scrollDuration: 3000,
+        // });
+
+        // setupAnimation({
+        //     canvasId: "video-outro",
+        //     frameCount: 305,
+        //     imagePath: "https://morph-production.s3.ap-south-1.amazonaws.com/intro_1",
+        //     containerSelector: ".outro-container",
+        //     scrollDuration: 2000,
+        // });
+
+        Promise.all([
+            setupAnimation({
+                canvasId: "hero-lightpass",
+                frameCount: 465,
+                imagePath,
+                containerSelector: ".canvas-container",
+                scrollDuration: 3000,
+            }),
+            setupAnimation({
+                canvasId: "video-outro",
+                frameCount: 305,
+                imagePath: "https://morph-production.s3.ap-south-1.amazonaws.com/intro_1",
+                containerSelector: ".outro-container",
+                scrollDuration: 2000,
+            })
+            ]).then(() => {
+            ScrollTrigger.refresh(true);
         });
 
-        setupAnimation({
-            canvasId: "video-outro",
-            frameCount: 305,
-            imagePath: "https://morph-production.s3.ap-south-1.amazonaws.com/intro_1",
-            containerSelector: ".outro-container",
-            scrollDuration: 2000,
-        });
     });
 
     return App;

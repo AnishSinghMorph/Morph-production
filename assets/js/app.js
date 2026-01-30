@@ -231,7 +231,14 @@ window.App = (function($, win, doc, app){
 	 		}
 	 	} 	
 	 	
-		if(this.ST <= this.animations.header.height){
+		// if(this.ST <= this.animations.header.height){
+		// 	$('#header').removeClass('with-bg');
+		// }
+
+		if (
+			this.ST <= this.animations.header.height &&
+			!window.location.pathname.includes('about.html')
+		) {
 			$('#header').removeClass('with-bg');
 		}
 		
