@@ -21,7 +21,7 @@ jobs:
         with:
           fetch-depth: 0
       
-      - name: Deploy via FTP
+      - name: Deploy via FTPproductions
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
         with:
           server: ${{ secrets.FTP_SERVER }}
