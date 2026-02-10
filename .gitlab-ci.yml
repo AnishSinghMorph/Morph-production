@@ -7,9 +7,16 @@ deploy_production:
   only:
     - main
   before_script:
-    - apk add --no-cache lftp
+    - apk add --no-cache lftp openssh-client
   script:
-    - lftp -c "set ftp:ssl-allow no; open -u $FTP_USERNAME,$FTP_PASSWORD $FTP_SERVER; mirror -Rev --exclude .git/ --exclude .gitlab-ci.yml --exclude README.md ./ /public_html/ --parallel=10"
+    - echo "Deploying to $FTP_SERVER"
+    - |
+      lftp -d -u $FTP_USERNAME,$FTP_PASSWORD $FTP_SERVER <<EOF
+      set ftp:ssl-allow no
+      set ftp:passive-mode on
+      mirror -Rev --exclude .git/ --exclude .gitlab-ci.yml --exclude README.md --exclude .github/ ./ /public_html/
+      bye
+      EOF
   environment:
     name: production
     url: https://morphproductions.com
