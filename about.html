@@ -29,6 +29,10 @@
 
 	<link rel="icon" type="image/png" sizes="45x45" href="favicon.ico">
 
+	<!-- Preconnect for faster external resource loading -->
+	<link rel="preconnect" href="https://morph-production.s3.ap-south-1.amazonaws.com" crossorigin>
+	<link rel="dns-prefetch" href="https://morph-production.s3.ap-south-1.amazonaws.com">
+
 	<link rel="stylesheet" type="text/css" href="assets/style/css/master3860.css?v=1" />
 
 	<link rel="stylesheet" type="text/css" href="assets/style/css/about.css?v=1" />
@@ -113,7 +117,7 @@
 		</section>
 
 		<section class="video-container">
-			<video id="embed-responsive-item" class="embed-responsive-item" autoplay muted loop>
+			<video id="embed-responsive-item" class="embed-responsive-item" autoplay muted loop playsinline preload="metadata">
 				<source src="https://morph-production.s3.ap-south-1.amazonaws.com/Morph_film Showreel__.mp4" type="video/mp4" />
 			</video>
 
@@ -132,7 +136,7 @@
 					<h1>Reel</h1>
 				</div>
 				<div class="center">
-					<video autoplay muted loop>
+					<video autoplay muted loop playsinline preload="none">
 						<source src="https://morph-production.s3.ap-south-1.amazonaws.com/Morph_film Showreel__.mp4" type="video/mp4" />
 					</video>
 					<div class="video-overlay"></div>
@@ -271,7 +275,7 @@
 	<div class="popup">
 		<div class="popup-content">
 			<div class="popup-video-container">
-				<video class="popup-video" mute>
+			<video class="popup-video" muted>
 					<source src="https://morph-production.s3.ap-south-1.amazonaws.com/Morph_film Showreel__.mp4" type="video/mp4">
 					Your browser does not support the video tag.
 				</video>

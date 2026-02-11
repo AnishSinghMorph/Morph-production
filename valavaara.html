@@ -27,6 +27,12 @@
     <link rel="preload" as="image" href="https://morph-production.s3.ap-south-1.amazonaws.com/film_banner.png">
     <link rel="preload" as="image" href="https://morph-production.s3.ap-south-1.amazonaws.com/film_poster.jpg">
 
+    <!-- Preconnect for faster external resource loading -->
+    <link rel="preconnect" href="https://morph-production.s3.ap-south-1.amazonaws.com" crossorigin>
+    <link rel="dns-prefetch" href="https://morph-production.s3.ap-south-1.amazonaws.com">
+    <link rel="preconnect" href="https://www.youtube.com" crossorigin>
+    <link rel="dns-prefetch" href="https://www.youtube.com">
+
     <link rel="stylesheet" type="text/css" href="assets/style/css/master3860.css?v=1" />
 
     <link rel="stylesheet" type="text/css" href="assets/components/owlcarousel/assets/owl.carousel.min.css" />
@@ -121,6 +127,7 @@
                     allowfullscreen
                     allowtransparency
                     allow="autoplay"
+                    loading="lazy"
                 ></iframe>
 
             </div>

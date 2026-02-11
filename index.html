@@ -31,8 +31,13 @@
 
 	<link rel="icon" type="image/png" sizes="45x45" href="favicon.ico">
 
-	<link rel="stylesheet" type="text/css" href="assets/style/css/master3860.css" />
+	<!-- Preconnect for faster external resource loading -->
+	<link rel="preconnect" href="https://morph-production.s3.ap-south-1.amazonaws.com" crossorigin>
+	<link rel="dns-prefetch" href="https://morph-production.s3.ap-south-1.amazonaws.com">
+	<link rel="preconnect" href="https://unpkg.com" crossorigin>
+	<link rel="dns-prefetch" href="https://unpkg.com">
 
+	<link rel="stylesheet" type="text/css" href="assets/style/css/master3860.css" />
 	<link rel="stylesheet" type="text/css" href="assets/style/css/home.css" />
 
 </head>
@@ -108,7 +113,10 @@
 				muted
 				playsinline
 				preload="auto"
-			></video>
+			>
+				<source src="assets/video/web-banner.mp4" type="video/mp4" media="(min-width: 768px)">
+				<source src="assets/video/mobile-banner.mp4" type="video/mp4">
+			</video>
 		</section>
 
 		<section class="row testimonials bg--blue">
@@ -151,6 +159,18 @@
 			</div>
 		</section>
 
+		<section class="outro-container">
+			<video
+				id="outro-video"
+				muted
+				playsinline
+				preload="auto"
+				poster=""
+			>
+				<source src="assets/video/morph-logo.mp4" type="video/mp4">
+			</video>
+		</section>
+
 		<section class="text-intro text-center bg--blue" data-app="introEffect">
 
 			<p class="mb-0">
@@ -165,19 +185,6 @@
 			<p class="text-yellow one">Introducing </p>
 			<p class="text-yellow">MORPH PRODUCTIONS
 			</p>
-		</section>
-
-		<!-- <section class="outro-container">
-			<canvas id="video-outro"></canvas>
-		</section> -->
-
-		<section class="outro-container">
-			<video
-				id="outro-video"
-				muted
-				playsinline
-				preload="auto"
-			></video>
 		</section>
 
 		<footer id="footer" class="row row--flex footer font-nitti">
