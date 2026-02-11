@@ -51,23 +51,33 @@
   const TOTAL_VIDEOS = 2;
 
   $(win).on("load", function() {
-    if (loader) loader.classList.add("hidden");
-
+    // Keep loader visible until intro video is ready
     const introVideo = doc.getElementById("intro-video");
 
     // Set correct video source for device
     const correctSrc = getVideoSrc("intro-video");
     if (correctSrc) {
       introVideo.src = correctSrc;
-      introVideo.load();
     }
 
-    setupScrollVideo({
-      videoId: "intro-video",
-      container: ".intro-container",
-      scrollLength: isMobile ? 3000 : 4500,
-      refreshPriority: 2
-    });
+    // Only start loading intro video when user scrolls near it
+    let introLoaded = false;
+    function maybeLoadIntro() {
+      if (!introLoaded && win.scrollY < 500) {
+        introLoaded = true;
+        introVideo.load();
+        setupScrollVideo({
+          videoId: "intro-video",
+          container: ".intro-container",
+          scrollLength: isMobile ? 3000 : 4500,
+          refreshPriority: 2
+        });
+      }
+    }
+
+    // Load intro video immediately if user is at top
+    maybeLoadIntro();
+    win.addEventListener("scroll", maybeLoadIntro, { once: true, passive: true });
 
     setupScrollVideo({
       videoId: "outro-video",
@@ -119,6 +129,11 @@
     }
 
     function initScrollTrigger() {
+      // Hide loader when intro video is ready
+      if (videoId === "intro-video" && loader) {
+        loader.classList.add("hidden");
+      }
+      
       // Force first frame, then reveal
       video.currentTime = 0.01;
       video.style.opacity = 1;
