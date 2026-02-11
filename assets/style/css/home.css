@@ -1,5 +1,11 @@
 .intro-container, .outro-container {
   height: 100vh;
+  overflow: hidden;
+  background: #000;
+  will-change: transform;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  contain: layout style paint;
 }
 
 #intro-video, #outro-video {
@@ -7,8 +13,12 @@
   height:100%;
   object-fit:cover;
   opacity: 0;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.3s ease;
   transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  will-change: opacity;
+  display: block;
 }
 
 .text-intro {

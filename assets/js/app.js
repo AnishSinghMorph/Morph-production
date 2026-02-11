@@ -209,41 +209,41 @@ window.App = (function($, win, doc, app){
 	};
 	
 	app.prototype.headerEffect = function(){
-			
-		this.raf.apply(win, [this.headerEffect.bind(this)]);
-		this.ST = $(doc).scrollTop();
+		var inst = this;
+		var ticking = false;
 
-		
-		if(Math.abs(lastScrollTop - this.ST) <= this.animations.header.delta
-		|| $('body').hasClass('menu--visible')){
-	 		return;
-	 	}
-		
-	 	if(this.ST > lastScrollTop && this.ST > this.animations.header.height){
-	 		// Scroll Down
-	 		//$('#header').css('top', -1*this.animations.header.height);
-	 		$('#header').addClass('slideOut');
-	 	} else if(this.ST < lastScrollTop) {
-	 		// Scroll Up
-	 		if(this.ST + $(window).height() < $(document).height()){
-				$('#header').addClass('with-bg').removeClass('slideOut');
-	 			//$('#header').css('top',0);
-	 		}
-	 	} 	
-	 	
-		// if(this.ST <= this.animations.header.height){
-		// 	$('#header').removeClass('with-bg');
-		// }
+		$(win).on('scroll', function() {
+			if (!ticking) {
+				inst.raf.apply(win, [function() {
+					inst.ST = $(doc).scrollTop();
 
-		if (
-			this.ST <= this.animations.header.height &&
-			!window.location.pathname.includes('about.html')
-		) {
-			$('#header').removeClass('with-bg');
-		}
-		
-	 	lastScrollTop = this.ST;
+					if(Math.abs(lastScrollTop - inst.ST) <= inst.animations.header.delta
+					|| $('body').hasClass('menu--visible')){
+						ticking = false;
+						return;
+					}
 
+					if(inst.ST > lastScrollTop && inst.ST > inst.animations.header.height){
+						$('#header').addClass('slideOut');
+					} else if(inst.ST < lastScrollTop) {
+						if(inst.ST + $(window).height() < $(document).height()){
+							$('#header').addClass('with-bg').removeClass('slideOut');
+						}
+					}
+
+					if (
+						inst.ST <= inst.animations.header.height &&
+						!window.location.pathname.includes('about.html')
+					) {
+						$('#header').removeClass('with-bg');
+					}
+
+					lastScrollTop = inst.ST;
+					ticking = false;
+				}]);
+				ticking = true;
+			}
+		});
 	};
 	
     app.prototype.footerEffect = function($img){

@@ -211,7 +211,7 @@ th {
   font-weight: 300;
   font-style: normal;
   font-stretch: normal;
-  font-display: block;
+  font-display: swap;
 }
 @font-face {
   font-family: "Nitti";
@@ -223,7 +223,7 @@ th {
   font-weight: normal;
   font-style: normal;
   font-stretch: normal;
-  font-display: block;
+  font-display: swap;
 }
 .m-1 {
   margin: 1em;
@@ -857,7 +857,6 @@ header + .intro.fit-screen {
 }
 .testimonials {
   padding: 20% 5%;
-  top: 20%;
 }
 @media only screen and (max-width: 540px) {
   .testimonials {
