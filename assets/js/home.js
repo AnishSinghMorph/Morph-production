@@ -39,7 +39,7 @@
     if (videoId === "intro-video") {
       return win.matchMedia("(max-width:767px)").matches
         ? "assets/video/mobile-banner.mp4"
-        : "assets/video/web-banner.mp4";
+        : "assets/video/optimized-web-banner.mp4";
     }
     return null;
   }
@@ -162,7 +162,7 @@
 
         onUpdate: () => {
           // Snap to frame grid for smoother decoding
-          const fps = 30;
+          const fps = 24;
           targetTime = Math.round(proxy.time * fps) / fps;
 
           // Only request a seek if one isn't already pending
