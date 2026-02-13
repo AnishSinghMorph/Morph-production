@@ -39,7 +39,7 @@
     if (videoId === "intro-video") {
       return win.matchMedia("(max-width:767px)").matches
         ? "assets/video/mobile-banner.mp4"
-        : "assets/video/optimized-web-banner.mp4";
+        : "assets/video/Optimized-Web-Banner-1.mp4";
     }
     return null;
   }
@@ -196,7 +196,7 @@
     }
 
     // Listen for multiple events as fallback
-    video.addEventListener("canplay", tryInit, { once: true });
+    video.addEventListener("canplaythrough", tryInit, { once: true });
     video.addEventListener("loadeddata", tryInit, { once: true });
 
     // Force load if not already loading
