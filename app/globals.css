@@ -1,0 +1,20 @@
+/*
+  Preflight is intentionally NOT imported here. This project ports pixel-identical
+  legacy CSS (master3860.css + per-page stylesheets) as plain <link> stylesheets;
+  Tailwind's reset would alter that legacy styling (margins, headings, buttons, etc).
+  Tailwind utilities are only used for new pieces (e.g. the Valavaara language row).
+
+  Automatic class-name scanning is disabled and replaced with an explicit
+  allowlist below. The ported legacy markup reuses plain semantic class names
+  (e.g. "outline", "hidden", "container") that collide with real Tailwind
+  utility names - if Tailwind scans those files it silently generates a
+  matching utility (e.g. `.outline { outline-style: solid }`), which then
+  applies to legacy elements that never intended to use Tailwind at all.
+  Only files that intentionally use Tailwind utilities should be listed here.
+*/
+@import "tailwindcss/theme.css" layer(theme) source(none);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source "../components/valavaara/LanguageSelector.tsx";
+@source "../components/valavaara/FilmPlayer.tsx";
+@source "../components/valavaara/FilmCarousel.tsx";

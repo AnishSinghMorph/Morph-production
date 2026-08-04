@@ -1,3 +1,11 @@
 pull.php
 last-deploy.txt
 .DS_Store
+
+# Next.js / Node
+node_modules/
+.next/
+out/
+.env*.local
+next-env.d.ts
+*.tsbuildinfo

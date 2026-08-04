@@ -1,0 +1,156 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ScrollTrigger } from "@/lib/gsap";
+import MenuBurger from "./MenuBurger";
+
+type NavItem = { href: string; label: string };
+
+const NAV_ITEMS: NavItem[] = [
+  { href: "/about", label: "About us" },
+  { href: "/valavaara", label: "Valavaara -the film" },
+  { href: "/contact", label: "Contact us" },
+];
+
+type HeaderProps = {
+  logoFill: "dark" | "light";
+  withBgDefault?: boolean;
+  copyrightYear: number;
+};
+
+export default function Header({ logoFill, withBgDefault = false, copyrightYear }: HeaderProps) {
+  const pathname = usePathname();
+  const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+
+    const headerHeight = header.getBoundingClientRect().height;
+
+    const trigger = ScrollTrigger.create({
+      start: 0,
+      end: "max",
+      onUpdate: (self) => {
+        if (document.body.classList.contains("menu--visible")) return;
+        const y = self.scroll();
+
+        if (self.direction === 1 && y > headerHeight) {
+          header.classList.add("slideOut");
+        } else if (self.direction === -1) {
+          // Home page always has its own hero video behind the header, so
+          // the header should stay transparent over it on scroll-up too -
+          // the white with-bg bar is for pages with a plain content
+          // background, and popping it in/out over the video read as a
+          // jarring white flash rather than a smooth reveal.
+          if (pathname !== "/") {
+            header.classList.add("with-bg");
+          }
+          header.classList.remove("slideOut");
+        }
+
+        if (y <= headerHeight && pathname !== "/about") {
+          header.classList.remove("with-bg");
+        }
+      },
+    });
+
+    return () => trigger.kill();
+  }, [pathname]);
+
+  const fill = logoFill === "dark" ? "#0a1622" : "#faf8f1";
+
+  return (
+    <header
+      id="header"
+      ref={headerRef}
+      className={`row row--flex${withBgDefault ? " with-bg" : ""}`}
+    >
+      <div id="logo">
+        <Link href="/">
+          <svg
+            version="1.1"
+            id="Layer_1"
+            xmlns="http://www.w3.org/2000/svg"
+            xmlnsXlink="http://www.w3.org/1999/xlink"
+            width="126.96"
+            height="63.17"
+            viewBox="0 0 1024.4 226.4"
+            style={{ enableBackground: "new 0 0 1024.4 226.4" } as React.CSSProperties}
+            xmlSpace="preserve"
+          >
+            <style type="text/css">{`.st0 { fill-rule: evenodd; clip-rule: evenodd; fill: ${fill}; }`}</style>
+            <g id="XMLID_00000143588247844317787270000002659431165549363900_">
+              <polygon
+                id="XMLID_00000042008323745160390670000008801108984802257062_"
+                className="st0"
+                points="0,0 0,224.4 44.2,224.4 44.2,133.6
+							107.7,220.8 171.5,133.6 171.5,224.4 215.7,224.4 215.7,0 107.7,147.5 0,0 	"
+              />
+              <path
+                className="st0"
+                d="M351,3c-30.9,0-57.1,10.9-79.1,32.8
+							c-22,21.9-33,48.2-33,78.6c0,30.7,11,56.8,33,78.6c22,21.9,48.2,32.8,79.1,32.8s57.1-10.9,79.1-32.8c22-21.9,33-47.9,33-78.6
+							s-11-56.8-33-78.6C408.1,13.9,381.7,3,351,3L351,3z M398.3,161.4c-13.1,13-29.1,19.5-47.6,19.5c-18.4,0-34.5-6.5-47.6-19.5
+							c-13.1-13-19.6-28.7-19.6-47.3c0-18.3,6.5-34,19.6-47.3C316.2,53.8,332,47,350.7,47c18.4,0,34.2,6.5,47.6,19.8
+							c13.1,13,19.9,29,19.9,47.3C418.2,132.7,411.7,148.4,398.3,161.4L398.3,161.4z"
+              />
+              <path
+                className="st0"
+                d="M621.9,124.5c9.3-13,14-25.1,14-41.7V76
+							c0-21.3-6.3-35.5-21.5-50.6C599.2,10.3,578,3,556.6,3h-72.2v220.6h44.5v-86l57,86h54.3L590,146.9
+							C604.6,141.3,612.7,137.5,621.9,124.5L621.9,124.5z M581.3,100.5c-6.6,6.5-11,8.9-20.3,8.9h-31.9V47.3h25.1
+							c9.3,0,20.9,2.4,27.5,8.9c6.6,6.5,9,12.7,9,21.6C590,86.6,587.6,94,581.3,100.5L581.3,100.5z"
+              />
+              <path
+                className="st0"
+                d="M772.5,3h-33h-44.3v78.2V115h-48.1l-17.5,44
+							h65.6v0.3v67.1h44.3v-67.1h33c21.4,0,39.5-7.5,55-22.8c15.1-15.3,22.9-33.5,22.9-55.1s-7.4-39.8-22.9-55.4
+							C812,10.5,793.9,3,772.5,3L772.5,3z M795.9,104.8c-6.5,6.6-14.3,9.9-23.5,9.9h-33V81.2V47.6h33c9.2,0,16.9,3.3,23.5,9.9
+							c6.5,6.6,9.8,14.7,9.8,23.7C805.7,90.5,802.5,98.5,795.9,104.8L795.9,104.8z"
+              />
+              <polygon
+                id="XMLID_00000081649131229879614300000017509644945694598313_"
+                className="st0"
+                points="980.8,3 980.8,92.2 915.6,92.2
+							915.6,3 871.7,3 871.7,226.1 915.6,226.1 915.6,136.9 980.8,136.9 980.8,226.1 1024.4,226.1 1024.4,3 980.8,3 	"
+              />
+            </g>
+          </svg>
+        </Link>
+      </div>
+
+      <MenuBurger />
+
+      <div className="mobile--helper"></div>
+
+      <ul className="main-nav">
+        {NAV_ITEMS.map((item) => (
+          <li key={item.href} className={pathname === item.href ? "active" : undefined}>
+            <Link href={item.href}>{item.label}</Link>
+          </li>
+        ))}
+      </ul>
+
+      <div className="menu_secondary-column font-nitti">
+        <a className="legal" href="/article/privacy-policy.html">
+          Privacy Policy
+        </a>
+        <br />
+        <a className="legal" href="/article/terms-of-use.html">
+          Terms of Use
+        </a>
+
+        <div className="copyright">
+          Copyright {copyrightYear}
+          <br />
+          Morph Productions
+          <br />
+          All Rights Reserved
+        </div>
+      </div>
+    </header>
+  );
+}
