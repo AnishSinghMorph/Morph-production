@@ -40,6 +40,11 @@ the polygons' `#XMLID_…` ids or the wordmark splits:
   hero video there, so logo, nav and burger all go dark.
 - `.menu--visible` — mobile menu open; white + `mix-blend-mode: exclusion`.
 
+**`with-bg` and `slideOut` are React state in `Header.tsx`, not `classList` calls.** Written straight
+to the DOM they outlive a client-side navigation, so you'd arrive on the home page still wearing the
+white bar picked up on Contact or About. As state they're re-derived from the current page's props
+every render. Don't "simplify" them back into `header.classList.add(...)`.
+
 **Rules in `home.css` must be scoped to `.header--dark`, never to bare `#logo` / `.menu__burger` /
 `.main-nav`.** A route stylesheet is not unloaded when you navigate away client-side, so unscoped
 rules there keep applying on every page reached *from* home (a dark logo on Contact's dark
@@ -53,7 +58,7 @@ The four per-language YouTube videos the client supplied (Kannada `0HNt5F_lEq4`,
 
 ## Assets
 
-- `public/assets/` mirrors the original site's asset paths 1:1 (`fonts/`, `video/`, icon PNGs, `menu.json` for the Lottie burger icon) so the ported CSS's relative/absolute references keep working unchanged.
+- `public/assets/` mirrors the original site's asset paths 1:1 (`fonts/`, `video/`, icon PNGs) so the ported CSS's relative/absolute references keep working unchanged. `menu.json` is the original Lottie burger animation and is **no longer used** — the burger is a static SVG in `components/MenuBurger.tsx` and `lottie-react` has been uninstalled. Keep the icon drawn as filled `<path>`s: the legacy CSS colours it via `.menu__burger path { fill: … }` plus per-header-state overrides, so strokes or `<rect>`s would come out uncoloured.
 - The hero banner video (`public/assets/video/Optimized-Web-Banner-1.mp4` / `mobile-banner.mp4`) is a placeholder path — the client is providing a real replacement video later. No code changes needed to swap it, just replace the file.
 - The loader (`components/Loader.tsx`) is the branded liquid-glass wordmark loader ported from the static site — not the original 1.87MB S3 gif, and no longer the interim SVG spinner. Three things about it are load-bearing:
   - It's rendered **once from `app/layout.tsx`**, not per page. Mounting it per route replays it on every client-side navigation.

@@ -8,6 +8,12 @@ import MenuBurger from "./MenuBurger";
 
 type NavItem = { href: string; label: string };
 
+/** Scroll movement smaller than this doesn't count as a direction change. */
+const SCROLL_DELTA = 10;
+
+/** Must match the .menu--closing wipe duration in master3860.css. */
+const MENU_CLOSE_MS = 550;
+
 const NAV_ITEMS: NavItem[] = [
   { href: "/about", label: "About us" },
   { href: "/valavaara", label: "Valavaara -the film" },
@@ -16,9 +22,14 @@ const NAV_ITEMS: NavItem[] = [
 
 type HeaderProps = {
   /**
-   * Pages whose content sits on a plain background carry the white `with-bg`
-   * bar permanently (dark logo + nav). This is also what drives the logo
-   * colour - see the note on the inline SVG <style> below.
+   * Pages whose content sits on a plain light background carry the white
+   * `with-bg` bar (dark logo + nav). This is the *only* thing that decides it:
+   * the scroll handler used to also switch it on when you scrolled back up,
+   * which produced a ~60ms white flash on Contact (a dark page that must never
+   * show a white bar) and was a no-op everywhere else, since Home opts out and
+   * About/Valavaara already carry it permanently.
+   *
+   * This also drives the logo colour - see the note on the inline SVG <style>.
    */
   withBgDefault?: boolean;
   /**
@@ -33,16 +44,52 @@ type HeaderProps = {
 export default function Header({ withBgDefault = false, dark = false, copyrightYear }: HeaderProps) {
   const pathname = usePathname();
   const headerRef = useRef<HTMLElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // Real class on <header>, as React state rather than an imperative
+  // classList call: written straight to the DOM it would outlive a
+  // client-side navigation. As state it's re-derived every render.
+  const [slideOut, setSlideOut] = useState(false);
 
   // The mobile menu is nothing but a body class the legacy CSS keys off
   // (.menu--visible turns #header into a full-viewport panel and unhides
   // .main-nav). Owned here rather than inside MenuBurger because the nav
   // links live here too, and they have to be able to close it.
+  //
+  // Closing needs a second class. `.main-nav` goes display:none the instant
+  // .menu--visible comes off, and display can't be transitioned, so the panel
+  // used to vanish in one frame. `.menu--closing` holds the menu's layout in
+  // place for the length of the wipe-out, then drops it.
   useEffect(() => {
-    document.body.classList.toggle("menu--visible", menuOpen);
-    return () => document.body.classList.remove("menu--visible");
+    const body = document.body;
+
+    if (menuOpen) {
+      if (closeTimer.current) {
+        clearTimeout(closeTimer.current);
+        closeTimer.current = null;
+      }
+      body.classList.remove("menu--closing");
+      body.classList.add("menu--visible");
+    } else if (body.classList.contains("menu--visible")) {
+      body.classList.remove("menu--visible");
+      body.classList.add("menu--closing");
+      closeTimer.current = setTimeout(() => {
+        body.classList.remove("menu--closing");
+        closeTimer.current = null;
+      }, MENU_CLOSE_MS);
+    }
   }, [menuOpen]);
+
+  // Unmount-only: don't strip the classes on every menuOpen change, or the
+  // close animation would be cancelled the moment it started.
+  useEffect(
+    () => () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+      document.body.classList.remove("menu--visible", "menu--closing");
+    },
+    []
+  );
 
   // On the old static site every nav link was a full page load, so the menu
   // died with the document. Client-side routing keeps the class alive, which
@@ -55,6 +102,7 @@ export default function Header({ withBgDefault = false, dark = false, copyrightY
   if (lastPathname !== pathname) {
     setLastPathname(pathname);
     setMenuOpen(false);
+    setSlideOut(false);
   }
 
   useEffect(() => {
@@ -62,6 +110,7 @@ export default function Header({ withBgDefault = false, dark = false, copyrightY
     if (!header) return;
 
     const headerHeight = header.getBoundingClientRect().height;
+    let lastY = 0;
 
     const trigger = ScrollTrigger.create({
       start: 0,
@@ -70,38 +119,28 @@ export default function Header({ withBgDefault = false, dark = false, copyrightY
         if (document.body.classList.contains("menu--visible")) return;
         const y = self.scroll();
 
-        if (self.direction === 1 && y > headerHeight) {
-          header.classList.add("slideOut");
-        } else if (self.direction === -1) {
-          // Home page always has its own hero video behind the header, so
-          // the header should stay transparent over it on scroll-up too -
-          // the white with-bg bar is for pages with a plain content
-          // background, and popping it in/out over the video read as a
-          // jarring white flash rather than a smooth reveal.
-          if (pathname !== "/") {
-            header.classList.add("with-bg");
-          }
-          header.classList.remove("slideOut");
-        }
+        // Ignore sub-threshold movement. Without this, Lenis inertia and
+        // rubber-band at the ends of a short page flip the scroll direction
+        // several times per second, which showed up as the white bar
+        // flickering in and out on Contact.
+        if (Math.abs(y - lastY) <= SCROLL_DELTA) return;
+        const goingDown = y > lastY;
+        lastY = y;
 
-        // Pages that carry with-bg permanently (About, Valavaara) must not
-        // have it stripped back off just because scroll is near the top -
-        // that's what made Valavaara's header revert to the washed-out
-        // light treatment after any small scroll.
-        if (y <= headerHeight && !withBgDefault) {
-          header.classList.remove("with-bg");
-        }
+        setSlideOut(goingDown && y > headerHeight);
       },
     });
 
     return () => trigger.kill();
-  }, [pathname, withBgDefault]);
+  }, []);
 
   return (
     <header
       id="header"
       ref={headerRef}
-      className={`row row--flex${withBgDefault ? " with-bg" : ""}${dark ? " header--dark" : ""}`}
+      className={`row row--flex${withBgDefault ? " with-bg" : ""}${slideOut ? " slideOut" : ""}${
+        dark ? " header--dark" : ""
+      }`}
     >
       <div id="logo">
         <Link href="/">
@@ -166,7 +205,16 @@ export default function Header({ withBgDefault = false, dark = false, copyrightY
         </Link>
       </div>
 
-      <MenuBurger open={menuOpen} onToggle={() => setMenuOpen((v) => !v)} />
+      <MenuBurger
+        open={menuOpen}
+        onToggle={() => {
+          setMenuOpen((v) => !v);
+          // The header has to be on screen either way. It also keeps the wipe
+          // panel (#header::before, position:fixed) off a transformed ancestor,
+          // which would otherwise become its containing block.
+          setSlideOut(false);
+        }}
+      />
 
       <div className="mobile--helper"></div>
 

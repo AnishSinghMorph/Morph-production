@@ -441,3 +441,19 @@ hr {
     display: none;
   }
 }
+/* Scroll distance the ShowReel scale/text-slide timeline is scrubbed across.
+   The section inside is position:sticky, so this wrapper is what actually
+   provides the scroll length.
+
+   Below 768px .video-animation-container is display:none (see above) and the
+   plain .video-container is shown instead - so there is nothing to scrub and
+   this must collapse, or it leaves three empty screens behind the hidden
+   section. */
+.showreel-scroll {
+  height: 300vh;
+}
+@media only screen and (max-width: 767px) {
+  .showreel-scroll {
+    height: 0;
+  }
+}

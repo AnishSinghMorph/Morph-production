@@ -898,11 +898,71 @@ header.with-bg #logo #XMLID_00000081649131229879614300000017509644945694598313_
 #header.with-bg {
   background: #fff;
 }
-.menu--visible #header {
+/* Mobile menu open/close.
+
+   The dark panel is a pseudo-element rather than a background on #header
+   itself, because `background-color` can't wipe - it can only cross-fade.
+   Scaling ::before from the top edge gives a proper directional wipe, and
+   because scaleY(0) is its resting state, removing .menu--visible plays the
+   whole thing in reverse for free.
+
+   `.menu--closing` is added by Header.tsx for the duration of that wipe. The
+   layout bits below (height, and .main-nav's display) can't be transitioned,
+   so without it they'd snap away in one frame and the panel would appear to
+   collapse around nothing. Keep MENU_CLOSE_MS in Header.tsx equal to the
+   transition duration here. */
+.menu--visible #header,
+.menu--closing #header {
   height: 100vh;
-  /* background: #4990D9; */
-  background: #1c2117;
   overflow: auto;
+  /* the panel below supplies the colour - and this beats #header.with-bg, so
+     the white bar doesn't sit on top of the menu on About/Valavaara */
+  background: transparent;
+}
+#header::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #1c2117;
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 0.55s cubic-bezier(0.76, 0, 0.24, 1);
+  pointer-events: none;
+}
+.menu--visible #header::before {
+  transform: scaleY(1);
+}
+
+@media only screen and (max-width: 767px) {
+  /* Links ride in under the wipe, and back out ahead of it on close. */
+  .menu--visible .main-nav li,
+  .menu--closing .main-nav li {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .menu--visible .main-nav li {
+    opacity: 1;
+    transform: none;
+  }
+  .menu--visible .main-nav li:nth-child(1) {
+    transition-delay: 0.18s;
+  }
+  .menu--visible .main-nav li:nth-child(2) {
+    transition-delay: 0.25s;
+  }
+  .menu--visible .main-nav li:nth-child(3) {
+    transition-delay: 0.32s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #header::before,
+  .menu--visible .main-nav li,
+  .menu--closing .main-nav li {
+    transition: none;
+  }
 }
 .intro {
   font-size: 1.75em;
@@ -1777,7 +1837,8 @@ canvas {
   margin-top: 2em;
 }
 @media only screen and (min-width: 768px) {
-  .menu--visible .menu_secondary-column {
+  .menu--visible .menu_secondary-column,
+  .menu--closing .menu_secondary-column {
     display: block;
   }
 }
@@ -1800,10 +1861,12 @@ canvas {
   border-top: 1px solid #ffffff;
   margin-bottom: 2em;
 }
-.menu--visible .mobile--helper {
+.menu--visible .mobile--helper,
+.menu--closing .mobile--helper {
   display: block;
 }
-.menu--visible .main-nav li a {
+.menu--visible .main-nav li a,
+.menu--closing .main-nav li a {
   color: #fff;
 }
 .menu__burger {
@@ -1825,7 +1888,8 @@ header.with-bg .menu__burger path {
 }
 
 .menu--visible header.with-bg .menu__burger path,
-.menu--visible .menu__burger path {
+.menu--visible .menu__burger path,
+.menu--closing .menu__burger path {
   /* fill: #0a1622; */
   fill: #faf8f1;
 }
@@ -1838,7 +1902,8 @@ header.dark .menu__burger path {
   .main-nav {
     display: none;
   }
-  .menu--visible .main-nav {
+  .menu--visible .main-nav,
+  .menu--closing .main-nav {
     display: block;
   }
 } */
@@ -1847,7 +1912,8 @@ header.dark .menu__burger path {
   .main-nav {
     display: none;
   }
-  .menu--visible .main-nav {
+  .menu--visible .main-nav,
+  .menu--closing .main-nav {
     display: block;
   }
 }
