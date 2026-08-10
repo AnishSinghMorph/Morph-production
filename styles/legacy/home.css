@@ -145,17 +145,40 @@
       align-self: flex-start;
 }
 
-/* only home page header style */
-#logo path {
+/* Home-only header treatment: the header sits over a bright hero video, so the
+   logo, nav and burger all go dark.
+
+   Two things these selectors have to do that the previous version didn't:
+
+   1. Scope to `.header--dark`, a class only the home page's <header> carries.
+      A route stylesheet is NOT unloaded when you navigate away client-side, so
+      bare `#logo path` / `.menu__burger path` rules here kept applying on every
+      page reached from the home page - a dark logo on Contact's dark
+      background, for one.
+   2. Cover the two <polygon> letters (M, H) by id as well as the three <path>
+      ones (O, R, P). `#logo path` alone matches only the paths, which is what
+      split the wordmark into two colours.
+
+   `body:not(.menu--visible)` so the menu-open treatment in master3860.css
+   (white + mix-blend-mode: exclusion) still wins on mobile. */
+body:not(.menu--visible) .header--dark #logo path,
+body:not(.menu--visible)
+  .header--dark
+  #logo
+  #XMLID_00000042008323745160390670000008801108984802257062_,
+body:not(.menu--visible)
+  .header--dark
+  #logo
+  #XMLID_00000081649131229879614300000017509644945694598313_ {
+  fill: #0a1622;
+}
+
+body:not(.menu--visible) .header--dark .menu__burger path {
   fill: #0a1622;
 }
 
 @media only screen and (min-width: 767px) {
-  body:not(.menu--visible) .main-nav {
+  body:not(.menu--visible) .header--dark .main-nav {
     color: #0a1622;
   }
-}
-
-.menu__burger path {
-  fill: #0a1622;
 }

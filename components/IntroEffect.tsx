@@ -51,39 +51,61 @@ export default function IntroEffect({ paragraphs, className, as = "section" }: I
         .join("");
 
       const charSpans = Array.from(block.querySelectorAll("span"));
-      let html = `<span class="row-effect"><span class="row-effect__inner">`;
+      // Read every offsetTop up front. Interleaving these reads with the string
+      // building below forces a synchronous layout per character - hundreds of
+      // reflows per paragraph, right in the middle of hydration.
+      const tops = charSpans.map((span) => span.offsetTop);
 
+      let html = `<span class="row-effect"><span class="row-effect__inner">`;
       charSpans.forEach((span, j) => {
         html += span.textContent ?? "";
-        const next = charSpans[j + 1];
-        if (!next) return;
-        if (span.offsetTop < next.offsetTop) {
+        if (j + 1 >= charSpans.length) return;
+        // A jump in offsetTop means the text wrapped here, which is the only
+        // way to find real rendered line breaks.
+        if (tops[j] < tops[j + 1]) {
           html += `</span></span><span class="row-effect"><span class="row-effect__inner">`;
         }
       });
-
       html += `</span></span>`;
+
       block.innerHTML = html;
     });
 
-    const trigger = ScrollTrigger.create({
-      trigger: container,
-      start: "top 75%",
-      once: true,
-      onEnter: () => {
-        const rows = container.querySelectorAll(".row-effect");
-        rows.forEach((row, i) => {
-          setTimeout(() => row.classList.add("row-effect--active"), 150 * i);
-        });
-        setTimeout(() => {
-          blocks.forEach((block, i) => {
-            block.textContent = paragraphs[i]?.text ?? "";
-          });
-        }, 10000);
-      },
-    });
+    // One ScrollTrigger per line, so each reveals exactly when IT crosses into
+    // view. The previous version fired a single 150ms-per-row setTimeout
+    // cascade from the moment the block first entered the viewport - on a tall
+    // block, a normal-speed scroll carried later rows past the viewport before
+    // their turn in that queue came up, so they revealed off-screen or not at
+    // all.
+    const rows = Array.from(container.querySelectorAll(".row-effect"));
+    let revealed = 0;
+    let flattenTimer: ReturnType<typeof setTimeout> | undefined;
 
-    return () => trigger.kill();
+    const triggers = rows.map((row) =>
+      ScrollTrigger.create({
+        trigger: row,
+        start: "top 92%",
+        once: true,
+        onEnter: () => {
+          row.classList.add("row-effect--active");
+          revealed++;
+          if (revealed === rows.length) {
+            // Once every line has played, drop the wrapper spans and go back to
+            // plain text. 2000ms matches .row-effect__inner's CSS transition.
+            flattenTimer = setTimeout(() => {
+              blocks.forEach((block, i) => {
+                block.textContent = paragraphs[i]?.text ?? "";
+              });
+            }, 2000);
+          }
+        },
+      })
+    );
+
+    return () => {
+      if (flattenTimer) clearTimeout(flattenTimer);
+      triggers.forEach((t) => t.kill());
+    };
   }, [paragraphs]);
 
   const Tag = as;

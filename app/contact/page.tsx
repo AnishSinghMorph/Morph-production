@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import "@/styles/legacy/contact.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import Loader from "@/components/Loader";
 
 export const metadata: Metadata = {
   title: "Contact us | Morph Productions",
@@ -13,9 +12,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <>
-      <Loader />
-
-      <Header logoFill="light" copyrightYear={2019} />
+      <Header copyrightYear={2019} />
 
       <section className="row text-center intro fit-screen">
         <p>

@@ -20,6 +20,33 @@ Next.js 16 (App Router) + TypeScript + Tailwind v4 port of the original static H
 - **`lib/gsap.ts`** is the single import point for `gsap`/`ScrollTrigger` (registers the plugin once, client-only) and exports `scheduleScrollTriggerRefresh()` — a debounced `ScrollTrigger.refresh()`. Multiple scroll-video components calling `ScrollTrigger.refresh()` independently at slightly different times caused pinned/sticky sections to mis-measure and show a blank gap before the next section painted. Always call `scheduleScrollTriggerRefresh()`, never `ScrollTrigger.refresh()` directly, when a new ScrollTrigger becomes ready.
 - **`prefers-reduced-motion` is respected in `SmoothScroll.tsx`** (Lenis lerp drops to 1 / smoothWheel off). It is *not* respected by the individual scroll-scrub video components — those still scrub on scroll regardless of the OS setting. If this needs full compliance later, `ScrollScrubVideo`/`ShowReel` need a `usePrefersReducedMotion()` (see `lib/`) branch that shows a static frame or lets the video autoplay normally instead of scrubbing.
 
+## Header / logo colour — do not set the fill inline
+
+`master3860.css` has a global `#logo path { fill: #faf8f1 }`. That's an ID + element selector, so it
+outranks any class selector — including the `<style>.st0{…}</style>` inside the logo SVG itself. It
+matches the three `<path>` letters (**O R P**) but *not* the two `<polygon>` ones (**M H**), so
+anything set via `.st0` reaches only half the wordmark and splits it into two colours. This bug has
+now been introduced twice.
+
+`home.css` **also** has a `#logo path` rule. Same specificity as master's, loaded later, so it wins
+on the home page — check both files before concluding what colour the logo is.
+
+Colour is switched **only** by a class on `<header>`, and every such rule must cover the paths *and*
+the polygons' `#XMLID_…` ids or the wordmark splits:
+
+- `with-bg` (`withBgDefault` prop) — dark logo/nav on the white bar; About and Valavaara. The same
+  prop also stops the scroll handler stripping `with-bg` off near the top of the page.
+- `header--dark` (`dark` prop) — home only, defined in `home.css`. The header sits over a bright
+  hero video there, so logo, nav and burger all go dark.
+- `.menu--visible` — mobile menu open; white + `mix-blend-mode: exclusion`.
+
+**Rules in `home.css` must be scoped to `.header--dark`, never to bare `#logo` / `.menu__burger` /
+`.main-nav`.** A route stylesheet is not unloaded when you navigate away client-side, so unscoped
+rules there keep applying on every page reached *from* home (a dark logo on Contact's dark
+background, for one). A hard load of the other route looks fine, which makes this easy to miss —
+reproduce it by navigating, not by reloading. The home rules are also wrapped in
+`body:not(.menu--visible)` so the menu-open treatment still wins on mobile.
+
 ## Valavaara page — known blocker
 
 The four per-language YouTube videos the client supplied (Kannada `0HNt5F_lEq4`, Hindi `f6K89V1VGH4`, Tamil `aHneBgdc4KQ`, Telugu `KXth3Cikz0k`) all return **"Video unavailable — Playback on other websites has been disabled by the video owner"** when embedded — confirmed by loading the real embed player, not just an API guess. This is a per-video YouTube Studio setting ("Allow embedding", under Advanced settings), not a code bug. It affects *any* website trying to embed these videos, not just this one. The client needs to enable embedding on each video (or supply different video IDs) before the player will actually show a movie. The switching mechanism itself (`components/valavaara/FilmPlayerSection.tsx` + `languages.ts`) works correctly — verified with a video ID known to allow embedding.
@@ -28,4 +55,9 @@ The four per-language YouTube videos the client supplied (Kannada `0HNt5F_lEq4`,
 
 - `public/assets/` mirrors the original site's asset paths 1:1 (`fonts/`, `video/`, icon PNGs, `menu.json` for the Lottie burger icon) so the ported CSS's relative/absolute references keep working unchanged.
 - The hero banner video (`public/assets/video/Optimized-Web-Banner-1.mp4` / `mobile-banner.mp4`) is a placeholder path — the client is providing a real replacement video later. No code changes needed to swap it, just replace the file.
-- The loader (`components/Loader.tsx`) does not use the original 1.87MB S3 gif. It's a small inline SVG spinner reusing CSS (`spinner-arc`/`spinner-rotate`) that was already defined but unused in `master3860.css`. It hides on the next paint frame, not on `window.load`, so it doesn't block on media downloads.
+- The loader (`components/Loader.tsx`) is the branded liquid-glass wordmark loader ported from the static site — not the original 1.87MB S3 gif, and no longer the interim SVG spinner. Three things about it are load-bearing:
+  - It's rendered **once from `app/layout.tsx`**, not per page. Mounting it per route replays it on every client-side navigation.
+  - Whether it plays is decided by an **inline script in `<head>`** that stamps `is-loading` / `loader-skip` on `<html>` from `sessionStorage` *before first paint*. Deciding this inside the component paints the loader first and flashes it on every repeat load.
+  - The scroll lock is `html.is-loading { overflow: clip }`, **not `hidden`** — same reason as the `body { overflow-x: clip }` note above. `finish()` calls `scheduleScrollTriggerRefresh()` after unlocking, because anything that measured while scrolling was locked saw a zero-height scroll range.
+  - GSAP targets are resolved to **real elements** at the top of the effect, not selector strings. `useGSAP`'s `scope` only rewrites selectors evaluated synchronously inside the callback; the hide timeline runs later from a timer/event, where a string would silently resolve globally.
+- **Videos are muted and audio-free on purpose.** The scrub videos in `public/assets/video/` carry no audio track — don't re-add one. `mobile-banner.mp4` and `morph-logo.mp4` are also encoded with a keyframe every ~0.5s (`-g 12`/`-g 15`); the outro previously had 3 keyframes across 305 frames, so every scrub seek decoded ~100 frames. If you re-export these, keep the dense GOP or scrubbing gets choppy again. Note the hero (`Optimized-Web-Banner-1.mp4`) is deliberately *not* re-encoded — it's high-motion 1080p that already compresses near-optimally, and every re-encode tried (including 720p) came out **larger**.

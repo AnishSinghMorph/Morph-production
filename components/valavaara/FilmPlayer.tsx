@@ -13,26 +13,19 @@ type FilmPlayerProps = {
  * without scrolling on typical screens.
  */
 export default function FilmPlayer({ youtubeId, startSeconds = 0 }: FilmPlayerProps) {
+  // Sizing, header clearance and the iframe fill all live in the legacy
+  // film.css (.film__player), matching the static site rather than being
+  // re-expressed in Tailwind here.
   return (
-    // pt-* clears the fixed header (#header, z-index 9) - this used to come
-    // for free from Plyr's own CSS on .plyr__video-embed, lost when Plyr was
-    // removed in favor of a plain iframe.
-    <div className="pt-28 md:pt-36">
-      <div
-        id="player"
-        className="relative mx-auto overflow-hidden rounded-lg"
-        style={{ height: "min(60vh, calc(80vw * 9 / 16))", aspectRatio: "16 / 9" }}
-      >
-        <iframe
-          key={youtubeId}
-          className="absolute inset-0 h-full w-full"
-          src={`https://www.youtube-nocookie.com/embed/${youtubeId}?start=${startSeconds}`}
-          title="Valavaara - Full Movie"
-          allowFullScreen
-          allow="autoplay; encrypted-media"
-          loading="lazy"
-        ></iframe>
-      </div>
+    <div className="film__player">
+      <iframe
+        key={youtubeId}
+        src={`https://www.youtube-nocookie.com/embed/${youtubeId}?start=${startSeconds}`}
+        title="Valavaara - Full Movie"
+        allowFullScreen
+        allow="autoplay; encrypted-media"
+        loading="lazy"
+      ></iframe>
     </div>
   );
 }
