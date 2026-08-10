@@ -45,26 +45,37 @@ export default function ShowReel() {
       const rightH1 = rightH1Ref.current;
       if (!wrapper || !left || !right || !leftH1 || !rightH1) return;
 
-      const leftParentWidth = left.offsetWidth;
-      const rightParentWidth = right.offsetWidth;
-      const leftTextWidth = leftH1.offsetWidth;
-      const rightTextWidth = rightH1.offsetWidth;
+      // Below 768px this whole section is display:none and .showreel-scroll
+      // collapses to zero height, so there is nothing to scrub. matchMedia
+      // rather than a one-off check, so crossing the breakpoint (rotating a
+      // tablet) builds or tears the timeline down instead of leaving a stale
+      // one measured against a hidden element.
+      const mm = gsap.matchMedia();
 
-      const leftEndPosition = leftParentWidth / 2 - leftTextWidth / 2;
-      const rightEndPosition = -(rightParentWidth / 2) + rightTextWidth / 2;
+      mm.add("(min-width: 768px)", () => {
+        const leftParentWidth = left.offsetWidth;
+        const rightParentWidth = right.offsetWidth;
+        const leftTextWidth = leftH1.offsetWidth;
+        const rightTextWidth = rightH1.offsetWidth;
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: wrapper,
-          scrub: true,
-          start: "top top",
-          end: "bottom bottom",
-        },
+        const leftEndPosition = leftParentWidth / 2 - leftTextWidth / 2;
+        const rightEndPosition = -(rightParentWidth / 2) + rightTextWidth / 2;
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: wrapper,
+            scrub: true,
+            start: "top top",
+            end: "bottom bottom",
+          },
+        });
+
+        tl.fromTo(centerVideoRef.current, { scale: 0.35 }, { scale: 1, ease: "power2.out" });
+        tl.fromTo(leftH1, { x: "0%" }, { x: leftEndPosition, ease: "power2.out" }, "<");
+        tl.fromTo(rightH1, { x: "0%" }, { x: rightEndPosition, ease: "power2.out" }, "<");
       });
 
-      tl.fromTo(centerVideoRef.current, { scale: 0.35 }, { scale: 1, ease: "power2.out" });
-      tl.fromTo(leftH1, { x: "0%" }, { x: leftEndPosition, ease: "power2.out" }, "<");
-      tl.fromTo(rightH1, { x: "0%" }, { x: rightEndPosition, ease: "power2.out" }, "<");
+      return () => mm.revert();
     },
     { scope: wrapperRef }
   );
@@ -85,7 +96,13 @@ export default function ShowReel() {
 
       gsap.to(cursorFollow, { x: e.clientX + offset, y: e.clientY - cursorWidth / 2, ease: "power3", duration: 0.2 });
 
-      const pagWrapper = document.querySelector<HTMLElement>("#pag-wrapper");
+      // Only move the popup cursor here. This used to also rewrite
+      // document.body.style.overflow (to "auto") and #pag-wrapper's position on
+      // every single mousemove - `overflow: auto` on <body> creates a scroll
+      // container, which breaks the `position: sticky` sections on this page
+      // (see CLAUDE.md), and doing it dozens of times a second made the header
+      // and sticky ShowReel jitter. Scroll locking belongs with the popup
+      // open/close handlers, which is where it now lives.
       if (popupRef.current?.style.display === "flex") {
         gsap.to(cursorFollowPopup, {
           x: e.clientX + offset,
@@ -93,14 +110,6 @@ export default function ShowReel() {
           ease: "power3",
           duration: 0.2,
         });
-        document.body.style.overflow = "hidden";
-        if (pagWrapper) {
-          pagWrapper.style.position = "absolute";
-          pagWrapper.style.top = "-9999px";
-        }
-      } else {
-        document.body.style.overflow = "auto";
-        if (pagWrapper) pagWrapper.style.position = "static";
       }
     };
 
@@ -115,11 +124,43 @@ export default function ShowReel() {
       document.removeEventListener("mousemove", onMouseMove);
       container.removeEventListener("mouseenter", onEnter);
       container.removeEventListener("mouseleave", onLeave);
+
+      // Navigating away with the popup open would otherwise leave the whole
+      // site scroll-locked and #pag-wrapper parked off-screen.
+      document.body.style.overflow = "";
+      const pagWrapper = document.querySelector<HTMLElement>("#pag-wrapper");
+      if (pagWrapper) {
+        pagWrapper.style.position = "";
+        pagWrapper.style.top = "";
+      }
     };
   }, []);
 
+  // The popup is a full-screen overlay, so the page behind it is locked while
+  // it's open. `clip`, not `hidden`, and cleared back to "" rather than "auto"
+  // when it closes: either of those leaves a scroll container on <body> that
+  // breaks the sticky scroll sections (see CLAUDE.md). "" restores whatever
+  // the stylesheet says instead of hardcoding a value over it.
+  const lockScroll = () => {
+    document.body.style.overflow = "clip";
+    const pagWrapper = document.querySelector<HTMLElement>("#pag-wrapper");
+    if (pagWrapper) {
+      pagWrapper.style.position = "absolute";
+      pagWrapper.style.top = "-9999px";
+    }
+  };
+
+  const unlockScroll = () => {
+    document.body.style.overflow = "";
+    const pagWrapper = document.querySelector<HTMLElement>("#pag-wrapper");
+    if (pagWrapper) {
+      pagWrapper.style.position = "";
+      pagWrapper.style.top = "";
+    }
+  };
+
   const openPopup = () => {
-    document.body.style.overflow = "hidden";
+    lockScroll();
     setPopupOpen(true);
     const video = popupVideoRef.current;
     if (video) {
@@ -129,7 +170,7 @@ export default function ShowReel() {
   };
 
   const closePopup = () => {
-    document.body.style.overflow = "auto";
+    unlockScroll();
     popupVideoRef.current?.pause();
     setPopupOpen(false);
   };
@@ -153,7 +194,12 @@ export default function ShowReel() {
         </div>
       </section>
 
-      <div ref={wrapperRef} style={{ height: "300vh" }}>
+      {/* Height comes from about.css (.showreel-scroll), not an inline style:
+          below 768px .video-animation-container is display:none, and a
+          hardcoded 300vh here left three blank screens between the video and
+          the text that follows. A media query can override a class; it cannot
+          override an inline style. */}
+      <div ref={wrapperRef} className="showreel-scroll">
         <section
           className="video-animation-container"
           ref={containerRef as never}
