@@ -1,7 +1,6 @@
 import "@/styles/legacy/home.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import Loader from "@/components/Loader";
 import IntroEffect from "@/components/IntroEffect";
 import ButtonEffect from "@/components/ButtonEffect";
 import LazyBackground from "@/components/LazyBackground";
@@ -11,17 +10,15 @@ import ScrollCue from "@/components/ScrollCue";
 export default function HomePage() {
   return (
     <>
-      <link
-        rel="preload"
-        as="fetch"
-        href="/assets/video/Optimized-Web-Banner-1.mp4"
-        type="video/mp4"
-        crossOrigin=""
-      />
+      {/* No <link rel="preload" as="fetch"> for the hero video here. A fetch
+          preload is issued with a different request mode than the range
+          requests a <video> actually makes, so the browser generally can't
+          reuse it - it just downloaded the largest asset on the page twice.
+          The element's own preload="auto" already starts it at full tilt. */}
 
-      <Loader />
-
-      <Header logoFill="dark" copyrightYear={2022} />
+      {/* dark: the header sits over the bright hero video here, so logo, nav
+          and burger are all dark (styles in home.css under .header--dark). */}
+      <Header dark copyrightYear={2022} />
 
       <ScrollScrubVideo
         id="intro-video"
@@ -34,6 +31,8 @@ export default function HomePage() {
         scrollLength={{ desktop: 4500, mobile: 3000 }}
         refreshPriority={2}
         deferUntilNearTop
+        preload="auto"
+        isHero
       >
         <ScrollCue />
       </ScrollScrubVideo>
@@ -110,6 +109,12 @@ export default function HomePage() {
         sources={[{ src: "/assets/video/morph-logo.mp4" }]}
         scrollLength={{ desktop: 3500, mobile: 2500 }}
         refreshPriority={1}
+        // Several screens below the fold - don't spend the initial page load's
+        // bandwidth on it while the hero is still arriving.
+        preload="none"
+        loadWhenNear
+        // This one is a 30fps export, unlike the 24fps hero.
+        fps={30}
       />
 
       <Footer />

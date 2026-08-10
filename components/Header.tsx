@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ScrollTrigger } from "@/lib/gsap";
@@ -15,14 +15,47 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 type HeaderProps = {
-  logoFill: "dark" | "light";
+  /**
+   * Pages whose content sits on a plain background carry the white `with-bg`
+   * bar permanently (dark logo + nav). This is also what drives the logo
+   * colour - see the note on the inline SVG <style> below.
+   */
   withBgDefault?: boolean;
+  /**
+   * Home only: header sits over a bright hero video, so logo/nav/burger go
+   * dark. The rules live in home.css keyed off `.header--dark`; see the note
+   * there for why they're scoped to a class rather than to `#logo` directly.
+   */
+  dark?: boolean;
   copyrightYear: number;
 };
 
-export default function Header({ logoFill, withBgDefault = false, copyrightYear }: HeaderProps) {
+export default function Header({ withBgDefault = false, dark = false, copyrightYear }: HeaderProps) {
   const pathname = usePathname();
   const headerRef = useRef<HTMLElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // The mobile menu is nothing but a body class the legacy CSS keys off
+  // (.menu--visible turns #header into a full-viewport panel and unhides
+  // .main-nav). Owned here rather than inside MenuBurger because the nav
+  // links live here too, and they have to be able to close it.
+  useEffect(() => {
+    document.body.classList.toggle("menu--visible", menuOpen);
+    return () => document.body.classList.remove("menu--visible");
+  }, [menuOpen]);
+
+  // On the old static site every nav link was a full page load, so the menu
+  // died with the document. Client-side routing keeps the class alive, which
+  // left the open menu pinned over the page you just navigated to.
+  //
+  // Adjusted during render rather than in an effect: React re-runs this
+  // component immediately with the corrected state, before committing anything
+  // to the DOM, so the open menu never paints over the new route.
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (lastPathname !== pathname) {
+    setLastPathname(pathname);
+    setMenuOpen(false);
+  }
 
   useEffect(() => {
     const header = headerRef.current;
@@ -51,22 +84,24 @@ export default function Header({ logoFill, withBgDefault = false, copyrightYear 
           header.classList.remove("slideOut");
         }
 
-        if (y <= headerHeight && pathname !== "/about") {
+        // Pages that carry with-bg permanently (About, Valavaara) must not
+        // have it stripped back off just because scroll is near the top -
+        // that's what made Valavaara's header revert to the washed-out
+        // light treatment after any small scroll.
+        if (y <= headerHeight && !withBgDefault) {
           header.classList.remove("with-bg");
         }
       },
     });
 
     return () => trigger.kill();
-  }, [pathname]);
-
-  const fill = logoFill === "dark" ? "#0a1622" : "#faf8f1";
+  }, [pathname, withBgDefault]);
 
   return (
     <header
       id="header"
       ref={headerRef}
-      className={`row row--flex${withBgDefault ? " with-bg" : ""}`}
+      className={`row row--flex${withBgDefault ? " with-bg" : ""}${dark ? " header--dark" : ""}`}
     >
       <div id="logo">
         <Link href="/">
@@ -81,7 +116,16 @@ export default function Header({ logoFill, withBgDefault = false, copyrightYear 
             style={{ enableBackground: "new 0 0 1024.4 226.4" } as React.CSSProperties}
             xmlSpace="preserve"
           >
-            <style type="text/css">{`.st0 { fill-rule: evenodd; clip-rule: evenodd; fill: ${fill}; }`}</style>
+            {/* Do NOT try to drive the logo colour from here. master3860.css
+                carries a global `#logo path { fill: #faf8f1 }` - an ID +
+                element selector, which outranks this class selector no matter
+                what it says. It matches the three <path> letters (O, R, P) but
+                not the two <polygon> ones (M, H), so anything set here reaches
+                only half the wordmark and splits it into two colours. Colour is
+                switched entirely by the header.with-bg / header.dark /
+                .menu--visible override rules that already exist alongside that
+                base rule; this fill just matches the base. */}
+            <style type="text/css">{`.st0 { fill-rule: evenodd; clip-rule: evenodd; fill: #faf8f1; }`}</style>
             <g id="XMLID_00000143588247844317787270000002659431165549363900_">
               <polygon
                 id="XMLID_00000042008323745160390670000008801108984802257062_"
@@ -122,14 +166,19 @@ export default function Header({ logoFill, withBgDefault = false, copyrightYear 
         </Link>
       </div>
 
-      <MenuBurger />
+      <MenuBurger open={menuOpen} onToggle={() => setMenuOpen((v) => !v)} />
 
       <div className="mobile--helper"></div>
 
       <ul className="main-nav">
         {NAV_ITEMS.map((item) => (
           <li key={item.href} className={pathname === item.href ? "active" : undefined}>
-            <Link href={item.href}>{item.label}</Link>
+            {/* Closing here as well as on pathname change: tapping the link for
+                the page you're already on doesn't change the route, so the
+                effect above would never fire and the menu would stay open. */}
+            <Link href={item.href} onClick={() => setMenuOpen(false)}>
+              {item.label}
+            </Link>
           </li>
         ))}
       </ul>

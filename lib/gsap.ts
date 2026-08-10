@@ -3,6 +3,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
+  // Mobile browsers fire a resize every time the URL bar shows/hides during
+  // scroll. Left alone, each one triggers a full refresh that re-measures
+  // every sticky scroll-video section mid-scroll.
+  ScrollTrigger.config({ ignoreMobileResize: true });
 }
 
 let refreshScheduled = false;

@@ -1,55 +1,67 @@
-#player{
-    --plyr-color-main: #0A1622;
+/* margin-top (not padding-top) clears the fixed header (#header, z-index 9):
+   this box is position:relative and its iframe child is positioned via
+   `top:0`, which is relative to the padding edge - padding-top would be
+   invisible to that child, only margin actually moves the box itself.
+   This clearance used to come for free from Plyr's own CSS, which is no
+   longer used here. */
+.film__player{
     position: relative;
+    margin: 7em auto 0;
+    overflow: hidden;
+    border-radius: 8px;
+    /* sized by height first so the player + language row both fit inside
+       the first screen without scrolling on typical viewports */
+    height: min(60vh, calc(80vw * 9 / 16));
+    aspect-ratio: 16 / 9;
+    width: auto;
 }
-.player__cover{
-    /* background-color: #0A1622; */
-    background-color: #1C2117;
-    height: 100%;
-    width: 100%;
+.film__player iframe{
     position: absolute;
     top: 0;
     left: 0;
-    z-index: 3;
-    display: -webkit-box;
-    display: -ms-flexbox;
-    display: flex;
-    -webkit-box-orient: horizontal;
-    -webkit-box-direction: normal;
-        -ms-flex-direction: row;
-            flex-direction: row;
-    -ms-flex-wrap: wrap;
-        flex-wrap: wrap;
-    -webkit-box-align: center;
-        -ms-flex-align: center;
-            align-items: center;
-    -ms-flex-line-pack: center;
-        align-content: center;
-    -webkit-box-pack: center;
-        -ms-flex-pack: center;
-            justify-content: center;
-    color: #fff;
-    background-size: cover;
-    background-repeat: no-repeat;
-    font-size: 4.125em;
-    font-size: 4.6875vw;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+.film__languages{
+    margin: 0.375em auto 0;
+    max-width: 32em;
     text-align: center;
 }
-#custom-playbtn{
-    width: 0;
-    height: 0;
-    border-style: solid;
-    /* border-width: .57736em 0 .57736em 1em; */
-    border-width: .6em 0 .6em 1em;
-    border-color: transparent transparent transparent #fff;
-    margin-right: 1em;
-    cursor: pointer;
-    margin: 0 .5em;
+.film__languages__label{
+    margin: 0 0 0.375em;
+    font-size: 0.8125em;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: rgba(10, 22, 34, 0.5);
 }
-.player__cover .title{
-    margin: 0 .5em;
-    font-size: 1.375em;
-    line-height: 1.1;
+.film__languages__row{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75em;
+}
+.film__languages__row button{
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    border: 1px solid rgba(10, 22, 34, 0.2);
+    border-radius: 999px;
+    padding: 0.375em 1em;
+    font: inherit;
+    font-size: 0.875em;
+    color: rgba(10, 22, 34, 0.55);
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+.film__languages__row button:hover{
+    border-color: #c8891c;
+    color: #c8891c;
+}
+.film__languages__row button.active{
+    border-color: transparent;
+    background-color: #c8891c;
+    color: #fff;
 }
 .film__info{
     display: -webkit-box;

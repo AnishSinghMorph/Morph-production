@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import "@/styles/legacy/about.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import Loader from "@/components/Loader";
 import IntroEffect from "@/components/IntroEffect";
 import ParallaxImage from "@/components/ParallaxImage";
 import ShowReel from "@/components/about/ShowReel";
@@ -16,9 +15,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      <Loader />
-
-      <Header logoFill="light" withBgDefault copyrightYear={2022} />
+      <Header withBgDefault copyrightYear={2022} />
 
       <section className="row section--half about-vision">
         <h1>

@@ -613,79 +613,163 @@ a {
 .text-right {
   text-align: right;
 }
+/* `clip`, not `hidden`. Any ancestor with overflow hidden/auto/scroll between
+   a position:sticky element and the document root becomes sticky's containing
+   block and silently breaks the sticky scroll-video sections. `clip` locks
+   scrolling for the duration of the loader without ever establishing a scroll
+   container. Same reasoning as `body { overflow-x: clip }` further down. */
+html.is-loading,
+html.is-loading body {
+  overflow: clip;
+}
+/* Stamped on <html> before first paint by the inline script in app/layout.tsx
+   when the loader has already played this session, so a repeat load never
+   flashes it. */
+html.loader-skip .loader {
+  display: none;
+}
 .loader {
-  /* display: inline-block;
-  width: 45px; */
   position: fixed;
-  z-index: 10;
-  /* top: 50%;
-  left: 50%;
-  -webkit-transform: translate3d(-50%, -50%, 0);
-  transform: translate3d(-50%, -50%, 0); */
+  z-index: 9999;
+  inset: 0;
   width: 100vw;
   height: 100vh;
-  background-color: #000000d9;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  -webkit-box-pack: center;
+      -ms-flex-pack: center;
+          justify-content: center;
+  background-color: #0a1622;
+  -webkit-transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.7s;
+  transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.7s;
 }
-.loader img {
-  width: 165px;
-  position: fixed;
-  z-index: 3;
-  top: 50%;
-  left: 50%;
-  -webkit-transform: translate3d(-50%, -50%, 0);
-  transform: translate3d(-50%, -50%, 0);
-}
-
 .loader.hidden {
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
 }
-
-.loader .line {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 6px;
-  stroke-linecap: round;
+.loader__liquid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.loader__blob {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  -webkit-filter: blur(70px);
+  filter: blur(70px);
+  opacity: 0.55;
+  will-change: transform;
+}
+.loader__blob--a {
+  top: -12%;
+  left: -15%;
+  width: 55vmax;
+  height: 55vmax;
+  background-image: radial-gradient(circle, rgba(200, 137, 28, 0.55), transparent 65%);
+}
+.loader__blob--b {
+  bottom: -22%;
+  right: -12%;
+  width: 55vmax;
+  height: 55vmax;
+  background-image: radial-gradient(circle, rgba(120, 170, 200, 0.4), transparent 65%);
+}
+.loader__blob--c {
+  top: 28%;
+  left: 38%;
+  width: 40vmax;
+  height: 40vmax;
+  background-image: radial-gradient(circle, rgba(250, 248, 241, 0.2), transparent 65%);
+}
+.loader__pane {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  -webkit-box-pack: center;
+      -ms-flex-pack: center;
+          justify-content: center;
+  background-image: linear-gradient(135deg, rgba(250, 248, 241, 0.08), rgba(250, 248, 241, 0.02));
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-box-shadow: inset 0 0 0 1px rgba(250, 248, 241, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(250, 248, 241, 0.08);
+}
+.loader__inner {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+}
+.loader__mark {
+  width: min(52vw, 190px);
+  height: auto;
+  overflow: visible;
+}
+.loader__mark .st0 {
+  fill: #faf8f1;
+  fill-rule: evenodd;
+  clip-rule: evenodd;
+}
+.loader__letter {
+  opacity: 0;
+  -webkit-transform: translate3d(0, 18px, 0) scale(0.9);
+  transform: translate3d(0, 18px, 0) scale(0.9);
   -webkit-transform-origin: 50% 50%;
   transform-origin: 50% 50%;
-  -webkit-transform: rotate3d(0, 0, 1, 0deg);
-  transform: rotate3d(0, 0, 1, 0deg);
-  -webkit-animation: 2156ms spinner-arc ease-in-out infinite,
-    1829ms spinner-rotate linear infinite;
-  animation: 2156ms spinner-arc ease-in-out infinite,
-    1829ms spinner-rotate linear infinite;
+}
+.loader__rule {
+  display: block;
+  width: 56px;
+  height: 2px;
+  margin-top: 1.5em;
+  background-color: #c8891c;
+  -webkit-transform: scaleX(0);
+  transform: scaleX(0);
+}
+.loader__label {
+  display: block;
+  margin-top: 1em;
+  font-family: "Nitti";
+  font-size: 0.75em;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: rgba(250, 248, 241, 0.55);
+  opacity: 0;
 }
 
-@-webkit-keyframes spinner-rotate {
-  to {
-    -webkit-transform: rotate3d(0, 0, 1, 360deg);
-    transform: rotate3d(0, 0, 1, 360deg);
+@media (prefers-reduced-motion: reduce) {
+  .loader__letter {
+    opacity: 1;
+    -webkit-transform: none;
+    transform: none;
   }
-}
-@keyframes spinner-rotate {
-  to {
-    -webkit-transform: rotate3d(0, 0, 1, 360deg);
-    transform: rotate3d(0, 0, 1, 360deg);
+  .loader__rule {
+    -webkit-transform: scaleX(1);
+    transform: scaleX(1);
   }
-}
-@-webkit-keyframes spinner-arc {
-  from {
-    stroke-dasharray: 0 1000;
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dasharray: 1000 2000;
-    stroke-dashoffset: -140;
-  }
-}
-@keyframes spinner-arc {
-  from {
-    stroke-dasharray: 0 1000;
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dasharray: 1000 2000;
-    stroke-dashoffset: -140;
+  .loader__label {
+    opacity: 1;
   }
 }
 .sigle-article {

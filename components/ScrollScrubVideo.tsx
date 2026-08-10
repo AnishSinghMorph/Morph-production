@@ -15,6 +15,22 @@ type ScrollScrubVideoProps = {
   refreshPriority?: number;
   /** Intro video defers loading until the viewer is near the top (matches old behaviour). */
   deferUntilNearTop?: boolean;
+  /**
+   * Frame rate of the source file. Scrub targets are snapped to this grid so
+   * seeks land on real frame boundaries; a wrong value makes the video judder
+   * against its own frames.
+   */
+  fps?: number;
+  /**
+   * `auto` starts downloading immediately - only correct for the hero. Anything
+   * below the fold should use `none` and pass `loadWhenNear`, or it competes
+   * with the hero for bandwidth during the initial load.
+   */
+  preload?: "auto" | "metadata" | "none";
+  /** Delay loading until the section is within ~one viewport of the screen. */
+  loadWhenNear?: boolean;
+  /** Above-the-fold hero: signals the loader (`morph:hero-ready`) once it can scrub. */
+  isHero?: boolean;
   /** Extra overlay content (e.g. a scroll cue) rendered inside the sticky section, above the video. */
   children?: React.ReactNode;
 };
@@ -41,6 +57,10 @@ export default function ScrollScrubVideo({
   scrollLength,
   refreshPriority = 1,
   deferUntilNearTop = false,
+  fps = 24,
+  preload = "none",
+  loadWhenNear = false,
+  isHero = false,
   children,
 }: ScrollScrubVideoProps) {
   const generatedId = useId();
@@ -96,7 +116,6 @@ export default function ScrollScrubVideo({
             refreshPriority,
           },
           onUpdate: () => {
-            const fps = 24;
             targetTime = Math.round(proxy.time * fps) / fps;
             if (!seekPending) {
               seekPending = true;
@@ -106,6 +125,13 @@ export default function ScrollScrubVideo({
         });
 
         scheduleScrollTriggerRefresh();
+
+        // The hero is the only video above the fold, so the loader can lift as
+        // soon as THIS one can scrub rather than waiting on window `load`
+        // (which also waits on everything below the fold).
+        if (isHero) {
+          window.dispatchEvent(new CustomEvent("morph:hero-ready"));
+        }
       }
 
       function tryInit() {
@@ -137,6 +163,7 @@ export default function ScrollScrubVideo({
       }
 
       let scrollListener: (() => void) | undefined;
+      let observer: IntersectionObserver | undefined;
 
       if (deferUntilNearTop) {
         const maybeLoad = () => {
@@ -148,6 +175,20 @@ export default function ScrollScrubVideo({
           scrollListener = maybeLoad;
           window.addEventListener("scroll", scrollListener, { once: true, passive: true });
         }
+      } else if (loadWhenNear) {
+        // Same approach as LazyBackground: hold the download until the section
+        // is roughly a viewport away, so a multi-MB video several screens down
+        // isn't competing with above-the-fold content on first paint.
+        observer = new IntersectionObserver(
+          (entries) => {
+            if (entries[0]?.isIntersecting) {
+              observer?.disconnect();
+              startLoading();
+            }
+          },
+          { rootMargin: "100% 0px" }
+        );
+        observer.observe(wrapper);
       } else {
         startLoading();
       }
@@ -155,15 +196,34 @@ export default function ScrollScrubVideo({
       return () => {
         if (pollId) clearInterval(pollId);
         if (scrollListener) window.removeEventListener("scroll", scrollListener);
+        observer?.disconnect();
       };
     },
-    { scope: wrapperRef, dependencies: [deferUntilNearTop, refreshPriority, scrollLength.desktop, scrollLength.mobile] }
+    {
+      scope: wrapperRef,
+      dependencies: [
+        deferUntilNearTop,
+        loadWhenNear,
+        isHero,
+        fps,
+        refreshPriority,
+        scrollLength.desktop,
+        scrollLength.mobile,
+      ],
+    }
   );
 
   return (
     <div ref={wrapperRef} style={{ height: `calc(100vh + ${scrollLength.desktop}px)` }}>
       <section className={containerClassName} ref={sectionRef} style={{ position: "sticky", top: 0 }}>
-        <video id={videoId} ref={videoRef} muted playsInline preload="auto" poster={poster}>
+        <video
+          id={videoId}
+          ref={videoRef}
+          muted
+          playsInline
+          preload={preload}
+          poster={poster}
+        >
           {sources.map((s) => (
             <source key={s.src} src={s.src} type={s.type ?? "video/mp4"} media={s.media} />
           ))}

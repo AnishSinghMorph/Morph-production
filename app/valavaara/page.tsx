@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import "@/styles/legacy/film.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import Loader from "@/components/Loader";
 import FilmPlayerSection from "@/components/valavaara/FilmPlayerSection";
 import FilmCarousel from "@/components/valavaara/FilmCarousel";
 
@@ -18,13 +17,12 @@ export default function ValavaaraPage() {
       <link rel="preconnect" href="https://www.youtube-nocookie.com" crossOrigin="" />
       <link rel="dns-prefetch" href="https://www.youtube-nocookie.com" />
 
-      <Loader />
-
-      {/* dark, not light: the header now sits over the plain white page
-          background (the video was pushed below it to stop the collision),
-          so it needs the dark logo/nav for contrast, not the light one the
-          original used when the video sat directly behind the header. */}
-      <Header logoFill="dark" copyrightYear={2022} />
+      {/* withBgDefault: the header sits over the plain white page background
+          (the video was pushed below it to stop the collision), so it needs
+          the dark logo/nav for contrast. That's exactly what the with-bg
+          treatment does - and doing it this way rather than via an inline
+          fill is what keeps the whole wordmark one colour. */}
+      <Header withBgDefault copyrightYear={2022} />
 
       <article className="film">
         <meta itemProp="name" content="Valavaara" />
