@@ -1274,6 +1274,20 @@ header + .intro.fit-screen {
 .pre-footer {
   margin-top: 16em;
 }
+/* The parallax image is transformed by components/ParallaxImage.tsx. Neither
+   this file nor the original site's CSS ever gave this wrapper a rule, so
+   nothing clipped that transform and the image spilled down over the top of
+   the footer, cutting through the social icons. The image is scaled up
+   slightly by the same component so it still covers this frame while it
+   drifts. */
+.pre-footer__parallax {
+  overflow: hidden;
+}
+.pre-footer__parallax img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 .pre-footer__inner {
   padding: 1em;
   position: relative;
@@ -1387,7 +1401,12 @@ header + .intro.fit-screen {
 }
 
 .footer__row:last-child {
-  margin-top: 10%;
+  /* Was a bare `margin-top: 10%`. A percentage margin resolves against the
+     container's WIDTH, not its height, so this grew with the viewport: ~47px
+     at 500px wide but ~200px on a 2000px screen, which left a large empty
+     band between the copyright block and the address row. Capped so the
+     narrow-screen spacing is unchanged and wide screens stop stretching. */
+  margin-top: min(10%, 5em);
   font-size: 1em;
 }
 .footer__col {
