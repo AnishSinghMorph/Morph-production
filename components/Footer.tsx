@@ -30,7 +30,11 @@ export default function Footer() {
         </div>
 
         <div className="footer__col"></div>
-        <div className="footer__col" id="copyright"></div>
+        <div className="footer__col" id="copyright">
+          Copyright {year} Morph Productions
+          <br />
+          All Rights Reserved
+        </div>
       </div>
 
       <div className="footer_row social-row">
@@ -46,11 +50,7 @@ export default function Footer() {
             ))}
           </ul>
         </div>
-        <div className="footer__col" id="copyright">
-          Copyright {year} Morph Productions
-          <br />
-          All Rights Reserved
-        </div>
+        <div className="footer__col"></div>
       </div>
 
       <div className="footer__row">

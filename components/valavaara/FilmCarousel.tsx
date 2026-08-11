@@ -17,17 +17,16 @@ export default function FilmCarousel() {
     <div className="film__carousel overflow-hidden" ref={emblaRef}>
       <div className="flex">
         {IMAGES.map((src, i) => (
-          <div
-            className="film__carousel__item min-w-0 shrink-0 basis-full sm:basis-1/2 lg:basis-1/3"
-            key={src}
-          >
-            <div className="film__carousel__item__inner">
-              <img
-                src={src}
-                alt="Poster"
-                loading={i === 0 ? "eager" : "lazy"}
-                className="h-full w-full object-cover"
-              />
+          <div className="min-w-0 shrink-0 basis-full sm:basis-1/2 lg:basis-1/3" key={src}>
+            <div className="film__carousel__item">
+              <div className="film__carousel__item__inner">
+                <img
+                  src={src}
+                  alt="Poster"
+                  loading={i === 0 ? "eager" : "lazy"}
+                  className="h-full w-full object-cover"
+                />
+              </div>
             </div>
           </div>
         ))}
